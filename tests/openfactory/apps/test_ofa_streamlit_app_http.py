@@ -122,6 +122,7 @@ class _StreamlitAppHTTPTestBase(unittest.TestCase):
         # Start and stop the Streamlit ASGI lifespan.
         self.client = self.enterContext(TestClient(self.app.app))
 
+
 class TestOpenFactoryStreamlitAppHTTP(_StreamlitAppHTTPTestBase):
     """
     Test HTTP and WebSocket endpoints of OpenFactoryStreamlitApp.

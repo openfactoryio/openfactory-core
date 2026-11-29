@@ -232,8 +232,9 @@ class OpenFactoryFastAPIApp(OpenFactoryApp):
         #   External URL: http://localhost/demo-fastapi-app/docs
         #   → OPENFACTORY_ROOT_PATH=/demo-fastapi-app
         #
-        # When the app is accessed via host-based routing (e.g.
-        # http://myapp.openfactory.local), no prefix is used and this value is empty.
+        # In development environments, hostname-based and path-based routing
+        # coexist. The middleware below determines the effective root path
+        # for each incoming HTTP request using the X-Forwarded-Prefix header.
         #
         # `root_path_in_servers=True` ensures that the OpenAPI schema (used by Swagger UI)
         # includes the correct base path automatically.
@@ -250,6 +251,22 @@ class OpenFactoryFastAPIApp(OpenFactoryApp):
             title=self.asset_uuid,
             license_info={"name": self.application_license.value},
         )
+
+        # Restore the external request path when Traefik strips
+        # the application prefix in development environments.
+        @self.api.middleware("http")
+        async def forwarded_prefix(request, call_next):
+            prefix = request.headers.get("x-forwarded-prefix", "")
+
+            # Only accept the configured OpenFactory path prefix.
+            if prefix != root_path:
+                prefix = ""
+
+            request.scope["root_path"] = prefix
+            request.scope["path"] = prefix + request.scope["path"]
+
+            return await call_next(request)
+
         self.configure_routes()
 
     def configure_routes(self) -> None:

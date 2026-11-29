@@ -45,6 +45,13 @@ class TestOpenFactoryFastAPIAppHTTP(unittest.TestCase):
         self.mock_register_metrics = self.register_metrics_patcher.start()
         self.addCleanup(self.register_metrics_patcher.stop)
 
+        self.root_path_patcher = patch.dict(
+            "os.environ",
+            {"OPENFACTORY_ROOT_PATH": "/demo-fastapi-app"}
+        )
+        self.root_path_patcher.start()
+        self.addCleanup(self.root_path_patcher.stop)
+
         self.app = _HTTPTestApp(
             ksqlClient=self.ksql_mock,
             bootstrap_servers="mock",
@@ -63,6 +70,50 @@ class TestOpenFactoryFastAPIAppHTTP(unittest.TestCase):
         response = self.client.post("/move", params={"x": 1.5, "y": 2.5})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"x": 1.5, "y": 2.5})
+
+    def test_trailing_slash_redirect_with_forwarded_prefix(self):
+        """ Trailing-slash redirect should preserve the application prefix. """
+
+        response = self.client.post(
+            "/move/",
+            headers={"X-Forwarded-Prefix": "/demo-fastapi-app"},
+            follow_redirects=False
+        )
+
+        self.assertEqual(response.status_code, 307)
+        self.assertEqual(
+            response.headers["location"],
+            "http://testserver/demo-fastapi-app/move"
+        )
+
+    def test_trailing_slash_redirect_without_forwarded_prefix(self):
+        """ Hostname-based redirects should not include the application prefix. """
+
+        response = self.client.post(
+            "/move/",
+            follow_redirects=False
+        )
+
+        self.assertEqual(response.status_code, 307)
+        self.assertEqual(
+            response.headers["location"],
+            "http://testserver/move"
+        )
+
+    def test_trailing_slash_redirect_with_invalid_forwarded_prefix(self):
+        """ An unexpected forwarded prefix should be ignored. """
+
+        response = self.client.post(
+            "/move/",
+            headers={"X-Forwarded-Prefix": "/invalid-prefix"},
+            follow_redirects=False
+        )
+
+        self.assertEqual(response.status_code, 307)
+        self.assertEqual(
+            response.headers["location"],
+            "http://testserver/move"
+        )
 
     def test_invalid_route(self):
         response = self.client.get("/unknown")

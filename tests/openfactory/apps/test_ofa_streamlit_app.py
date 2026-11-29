@@ -1,4 +1,3 @@
-
 import unittest
 from unittest.mock import patch, MagicMock, AsyncMock
 import asyncio
@@ -7,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import streamlit as st
+from prometheus_client import CollectorRegistry, REGISTRY
 
 from openfactory.apps import OpenFactoryStreamlitApp
 
@@ -245,6 +245,7 @@ class TestOpenFactoryStreamlitApp(unittest.TestCase):
 
         self.assertIsNone(app._uvicorn_server)
         self.assertFalse(app._shutdown_requested)
+        self.assertIsNone(app._metrics_path)
 
     def test_signal_handler_before_server_initialization(self):
         """ Should record shutdown requests before the server is initialized. """
@@ -320,6 +321,107 @@ class TestOpenFactoryStreamlitApp(unittest.TestCase):
                 app.async_run.assert_called_once_with()
             finally:
                 coro.close()
+
+    @patch.object(OpenFactoryStreamlitApp, "register_prometheus_metrics")
+    def test_expose_metrics_default_configuration(self, mock_register):
+        """ Should register the default metrics endpoint and port. """
+
+        app = OpenFactoryStreamlitApp(
+            ksqlClient=self.ksql_mock,
+            bootstrap_servers="mock",
+            asset_router_url="mock",
+            script_path=self.script_path
+        )
+
+        with patch.dict("os.environ", {}, clear=True):
+            app.expose_metrics()
+
+        mock_register.assert_called_once_with(metrics_port=4000, metrics_path="/metrics")
+        self.assertEqual(app._metrics_path, "/metrics")
+        self.assertIs(app._metrics_registry, REGISTRY)
+
+    @patch.object(OpenFactoryStreamlitApp, "register_prometheus_metrics")
+    def test_expose_metrics_custom_configuration(self, mock_register):
+        """ Should use the configured endpoint, port and registry. """
+
+        app = OpenFactoryStreamlitApp(
+            ksqlClient=self.ksql_mock,
+            bootstrap_servers="mock",
+            asset_router_url="mock",
+            script_path=self.script_path
+        )
+
+        registry = CollectorRegistry()
+
+        with patch.dict("os.environ", {"METRICS_ENDPOINT": "/custom-metrics", "PORT": "5555"}):
+            app.expose_metrics(registry=registry)
+
+        mock_register.assert_called_once_with(metrics_port=5555, metrics_path="/custom-metrics")
+        self.assertEqual(app._metrics_path, "/custom-metrics")
+        self.assertIs(app._metrics_registry, registry)
+
+    @patch.object(OpenFactoryStreamlitApp, "register_prometheus_metrics")
+    def test_expose_metrics_idempotent(self, mock_register):
+        """ Should register the same metrics endpoint only once. """
+
+        app = OpenFactoryStreamlitApp(
+            ksqlClient=self.ksql_mock,
+            bootstrap_servers="mock",
+            asset_router_url="mock",
+            script_path=self.script_path
+        )
+
+        registry = CollectorRegistry()
+
+        with patch.dict("os.environ", {"METRICS_ENDPOINT": "/metrics", "PORT": "4000"}):
+            app.expose_metrics(registry=registry)
+            app.expose_metrics(registry=CollectorRegistry())
+
+        mock_register.assert_called_once_with(metrics_port=4000, metrics_path="/metrics")
+        self.assertEqual(app._metrics_path, "/metrics")
+        self.assertIs(app._metrics_registry, registry)
+
+    @patch.object(OpenFactoryStreamlitApp, "register_prometheus_metrics")
+    def test_expose_metrics_rejects_path_reconfiguration(self, mock_register):
+        """ Should reject a different path after metrics registration. """
+
+        app = OpenFactoryStreamlitApp(
+            ksqlClient=self.ksql_mock,
+            bootstrap_servers="mock",
+            asset_router_url="mock",
+            script_path=self.script_path
+        )
+
+        with patch.dict("os.environ", {"METRICS_ENDPOINT": "/metrics", "PORT": "4000"}):
+            app.expose_metrics()
+
+        with patch.dict("os.environ", {"METRICS_ENDPOINT": "/other-metrics"}):
+            with self.assertRaisesRegex(ValueError, "already configured"):
+                app.expose_metrics()
+
+        mock_register.assert_called_once_with(metrics_port=4000, metrics_path="/metrics")
+        self.assertEqual(app._metrics_path, "/metrics")
+
+    @patch.object(OpenFactoryStreamlitApp, "register_prometheus_metrics")
+    def test_expose_metrics_rejects_invalid_and_reserved_paths(self, mock_register):
+        """ Should protect the frontend and native Streamlit endpoints. """
+
+        app = OpenFactoryStreamlitApp(
+            ksqlClient=self.ksql_mock,
+            bootstrap_servers="mock",
+            asset_router_url="mock",
+            script_path=self.script_path
+        )
+
+        for path in ("", "metrics", "/", "/_stcore", "/_stcore/health", "/_stcore/metrics", "/metrics?x=1", "/metrics#fragment"):
+            with self.subTest(path=path):
+                with patch.dict("os.environ", {"METRICS_ENDPOINT": path}):
+                    with self.assertRaisesRegex(ValueError, "Invalid or reserved metrics path"):
+                        app.expose_metrics()
+
+                self.assertIsNone(app._metrics_path)
+
+        mock_register.assert_not_called()
 
 
 class TestOpenFactoryStreamlitAppAsync(unittest.IsolatedAsyncioTestCase):
@@ -618,7 +720,8 @@ class TestOpenFactoryStreamlitAppAsync(unittest.IsolatedAsyncioTestCase):
 
         await app._run_streamlit()
 
-        self.assertIs(mock_config.call_args[0][0], app.app)
+        self.assertEqual(mock_config.call_args[0][0], app.asgi_app)
+        self.assertEqual(mock_config.call_args.kwargs["interface"], "asgi3")
 
         mock_server.assert_called_once_with(mock_config.return_value)
 

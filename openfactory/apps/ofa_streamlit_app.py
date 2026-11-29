@@ -16,6 +16,9 @@ except ImportError as e:
         "Install with: pip install openfactory[streamlit]"
     ) from e
 
+from prometheus_client import CONTENT_TYPE_LATEST, REGISTRY, CollectorRegistry, generate_latest
+from starlette.responses import Response
+from starlette.types import Scope, Receive, Send
 from openfactory.apps import OpenFactoryApp
 from openfactory.kafka import KSQLDBClient
 from openfactory.assets import AssetAttribute
@@ -212,6 +215,28 @@ class OpenFactoryStreamlitApp(OpenFactoryApp):
 
             app.run()
 
+    Prometheus metrics can be exposed by calling :meth:`expose_metrics` before
+    starting the application. By default, the global Prometheus registry is exposed,
+    allowing both OpenFactory metrics and application-defined metrics to be scraped
+    through the same endpoint. The metrics endpoint is configured through the
+    ``METRICS_ENDPOINT`` environment variable and defaults to ``/metrics``.
+
+    Streamlit also exposes its own native metrics through ``/_stcore/metrics``,
+    including session events, session duration and the number of active sessions.
+    This native endpoint is independent of the OpenFactory Prometheus endpoint
+    and remains available regardless of whether :meth:`expose_metrics` is called.
+
+    .. admonition:: Exposing Prometheus metrics
+
+        .. code-block:: python
+
+            app = OpenFactoryStreamlitApp(
+                ksqlClient=ksql_client,
+                script_path="dashboard.py",
+            )
+            app.expose_metrics()
+            app.run()
+
     Note:
       - The Streamlit application is accessible via :attr:`app` and behaves like a standard Streamlit ASGI application.
       - The user interface is defined using standard Streamlit Python scripts.
@@ -311,6 +336,7 @@ class OpenFactoryStreamlitApp(OpenFactoryApp):
         # Internal state
         self._uvicorn_server = None
         self._shutdown_requested = False
+        self._metrics_path = None
 
         # Streamlit application
         self.app = self.create_streamlit_app()
@@ -360,6 +386,74 @@ class OpenFactoryStreamlitApp(OpenFactoryApp):
         """
         return st.App(self.script_path)
 
+    def expose_metrics(self, registry: CollectorRegistry = REGISTRY) -> None:
+        """
+        Expose Prometheus metrics through the embedded HTTP server.
+
+        Registers an HTTP endpoint that returns all metrics contained in the
+        specified Prometheus registry using the standard Prometheus exposition
+        format. Also registers the endpoint with the OpenFactory platform for
+        automatic discovery and scraping.
+
+        The endpoint and port are configured through the ``METRICS_ENDPOINT``
+        and ``PORT`` environment variables, defaulting to ``/metrics`` and
+        ``4000``, respectively.
+
+        Call this method before starting the application. Repeated calls with
+        the same endpoint are idempotent. The metrics endpoint takes precedence
+        over Streamlit custom GET routes at that exact path; choose a dedicated
+        path that does not conflict with application routes or static resources.
+        Streamlit's native ``/_stcore/metrics`` endpoint remains independent.
+
+        Args:
+            registry: Prometheus registry to expose. Defaults to the global registry.
+
+        Raises:
+            ValueError: If the path is invalid, reserved for Streamlit's core
+                endpoints, or differs from the already configured metrics path.
+        """
+        path = os.getenv("METRICS_ENDPOINT", "/metrics")
+
+        # Already registered by this method -> do nothing
+        if self._metrics_path == path:
+            return
+
+        if self._metrics_path is not None:
+            raise ValueError("The metrics endpoint is already configured.")
+
+        # Preserve the Streamlit frontend and native core endpoints.
+        if (not path.startswith("/") or path == "/" or path == "/_stcore"
+                or path.startswith("/_stcore/") or "?" in path or "#" in path):
+            raise ValueError(f"Invalid or reserved metrics path '{path}'.")
+
+        self.register_prometheus_metrics(
+            metrics_port=int(os.getenv("PORT", "4000")),
+            metrics_path=path,
+        )
+        self._metrics_registry = registry
+        self._metrics_path = path
+
+    async def asgi_app(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """
+        Serve the OpenFactory metrics endpoint and delegate all other ASGI
+        traffic to the Streamlit application.
+
+        This is the ASGI entry point served by Uvicorn. HTTP requests outside
+        the metrics endpoint, WebSocket connections and lifespan events are
+        forwarded unchanged to :attr:`app`.
+        """
+        if (scope["type"] == "http"
+                and scope["method"] == "GET"
+                and scope["path"] == self._metrics_path):
+            response = Response(
+                generate_latest(self._metrics_registry),
+                headers={"Content-Type": CONTENT_TYPE_LATEST},
+            )
+            await response(scope, receive, send)
+            return
+
+        await self.app(scope, receive, send)
+
     async def _run_streamlit(self) -> None:
         """
         Run the embedded Streamlit application using Uvicorn.
@@ -392,12 +486,13 @@ class OpenFactoryStreamlitApp(OpenFactoryApp):
         log_level = logging.getLevelName(self.logger.level).lower()
 
         config = uvicorn.Config(
-            self.app,
+            self.asgi_app,
             host="0.0.0.0",
             port=int(os.getenv("PORT", "4000")),
             log_level=log_level,
             access_log=self.log_http_requests,
             lifespan="on",
+            interface="asgi3",
         )
 
         self._uvicorn_server = uvicorn.Server(config)

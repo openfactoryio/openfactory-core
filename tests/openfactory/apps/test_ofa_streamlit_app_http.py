@@ -13,6 +13,7 @@ from streamlit.runtime import Runtime
 from starlette.testclient import TestClient
 from starlette.routing import Route
 from starlette.responses import JSONResponse
+from prometheus_client import CollectorRegistry, Counter, CONTENT_TYPE_LATEST
 from openfactory.apps import OpenFactoryStreamlitApp
 
 
@@ -108,7 +109,7 @@ class _StreamlitAppHTTPTestBase(unittest.TestCase):
             encoding="utf-8"
         )
 
-    def create_app(self):
+    def create_app(self, registry=None):
         """ Create the Streamlit application and its HTTP test client. """
 
         self.app = _HTTPTestApp(
@@ -119,8 +120,12 @@ class _StreamlitAppHTTPTestBase(unittest.TestCase):
             log_http_requests=False
         )
 
+        if registry is not None:
+            with patch.object(OpenFactoryStreamlitApp, "register_prometheus_metrics"):
+                self.app.expose_metrics(registry=registry)
+
         # Start and stop the Streamlit ASGI lifespan.
-        self.client = self.enterContext(TestClient(self.app.app))
+        self.client = self.enterContext(TestClient(self.app.asgi_app))
 
 
 class TestOpenFactoryStreamlitAppHTTP(_StreamlitAppHTTPTestBase):
@@ -261,6 +266,24 @@ class TestOpenFactoryStreamlitAppHTTP(_StreamlitAppHTTPTestBase):
 
                 self.assertEqual(response.status_code, 200)
 
+    def test_metrics_not_exposed_by_default(self):
+        """ Should serve the frontend rather than Prometheus metrics by default. """
+
+        response = self.client.get("/metrics")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("text/html", response.headers["content-type"])
+        self.assertIn('id="root"', response.text)
+
+    def test_get_native_metrics(self):
+        """ Native Streamlit metrics should be available without expose_metrics. """
+
+        response = self.client.get("/_stcore/metrics")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("application/openmetrics-text", response.headers["content-type"])
+        self.assertIn("active_sessions", response.text)
+
 
 class TestOpenFactoryStreamlitAppHTTPDevRouting(_StreamlitAppHTTPTestBase):
     """ Test Streamlit HTTP and WebSocket routing in OpenFactory development environments. """
@@ -321,6 +344,79 @@ class TestOpenFactoryStreamlitAppHTTPDevRouting(_StreamlitAppHTTPTestBase):
                 websocket.accepted_subprotocol,
                 "streamlit"
             )
+
+
+class TestOpenFactoryStreamlitAppHTTPMetrics(_StreamlitAppHTTPTestBase):
+    """ Test explicitly enabled OpenFactory Prometheus metrics. """
+
+    def setUp(self):
+        super().setUp()
+        self.env_patcher = patch.dict("os.environ")
+        self.env_patcher.start()
+        self.addCleanup(self.env_patcher.stop)
+        os.environ.pop("OPENFACTORY_ROOT_PATH", None)
+        os.environ.pop("METRICS_ENDPOINT", None)
+
+        self.registry = CollectorRegistry()
+        counter = Counter(
+            "test_requests_total",
+            "Number of test requests",
+            registry=self.registry
+        )
+        counter.inc()
+
+    def test_get_metrics(self):
+        """ Should expose Prometheus metrics at the default endpoint. """
+
+        self.create_app(registry=self.registry)
+
+        response = self.client.get("/metrics")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["content-type"], CONTENT_TYPE_LATEST)
+        self.assertIn(b"test_requests_total 1.0", response.content)
+
+    def test_get_metrics_custom_endpoint(self):
+        """ Should expose metrics only at the configured endpoint. """
+
+        self.enterContext(patch.dict("os.environ", {"METRICS_ENDPOINT": "/custom-metrics"}))
+        self.create_app(registry=self.registry)
+
+        response = self.client.get("/custom-metrics")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["content-type"], CONTENT_TYPE_LATEST)
+        self.assertIn(b"test_requests_total 1.0", response.content)
+
+        response = self.client.get("/metrics")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("text/html", response.headers["content-type"])
+
+    def test_native_metrics_remain_available(self):
+        """ Enabling OpenFactory metrics should not override native metrics. """
+
+        self.create_app(registry=self.registry)
+
+        response = self.client.get("/_stcore/metrics")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("application/openmetrics-text", response.headers["content-type"])
+        self.assertIn("active_sessions", response.text)
+        self.assertNotIn("test_requests_total", response.text)
+
+    def test_metrics_with_forwarded_prefix(self):
+        """ Should expose metrics through both development routing mechanisms. """
+
+        self.enterContext(patch.dict("os.environ", {"OPENFACTORY_ROOT_PATH": "/demo-streamlit-app"}))
+        self.create_app(registry=self.registry)
+
+        for headers in ({"X-Forwarded-Prefix": "/demo-streamlit-app"}, {}):
+            with self.subTest(headers=headers):
+                response = self.client.get("/metrics", headers=headers)
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.headers["content-type"], CONTENT_TYPE_LATEST)
+                self.assertIn(b"test_requests_total 1.0", response.content)
 
 
 class TestOpenFactoryStreamlitAppConcurrency(unittest.IsolatedAsyncioTestCase):

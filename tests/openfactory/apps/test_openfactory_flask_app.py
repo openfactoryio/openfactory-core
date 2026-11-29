@@ -74,6 +74,17 @@ class TestOpenFactoryFlaskApp(unittest.TestCase):
 
         self.assertIsInstance(app.app, Flask)
 
+    def test_initial_metrics_state(self):
+        """ Metrics should not be configured during initialization. """
+
+        app = OpenFactoryFlaskApp(
+            ksqlClient=self.ksql_mock,
+            bootstrap_servers="mock",
+            asset_router_url="mock"
+        )
+
+        self.assertIsNone(app._metrics_path)
+
     def test_threaded_disabled_by_default(self):
         """ Threaded HTTP request handling should be disabled by default. """
 

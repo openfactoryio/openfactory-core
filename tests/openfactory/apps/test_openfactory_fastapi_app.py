@@ -29,6 +29,18 @@ class TestOpenFactoryFastAPIApp(unittest.TestCase):
 
         self.assertIsInstance(app.api, FastAPI)
 
+    def test_initial_metrics_state(self):
+        """ Metrics should not be configured during initialization. """
+
+        app = OpenFactoryFastAPIApp(
+            ksqlClient=self.ksql_mock,
+            bootstrap_servers="mock",
+            asset_router_url="mock",
+            test_mode=True
+        )
+
+        self.assertIsNone(app._metrics_path)
+
     def test_configure_routes_called(self):
         """ Test initialization calls configure_routes """
         class App(OpenFactoryFastAPIApp):

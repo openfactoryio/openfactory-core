@@ -220,6 +220,7 @@ class OpenFactoryFastAPIApp(OpenFactoryApp):
 
         self.log_http_requests = log_http_requests
         self._shutdown_event = asyncio.Event()
+        self._metrics_path = None
 
         # OPENFACTORY_ROOT_PATH is set by the OpenFactory deployment tool when the app is
         # exposed behind a path prefix (e.g. via Traefik PathPrefix routing such as
@@ -323,7 +324,7 @@ class OpenFactoryFastAPIApp(OpenFactoryApp):
         path = os.getenv("METRICS_ENDPOINT", "/metrics")
 
         # Already registered by this method -> do nothing
-        if getattr(self, "_metrics_path", None) == path:
+        if self._metrics_path == path:
             return
 
         # Prevent overriding an existing route

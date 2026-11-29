@@ -324,6 +324,7 @@ class OpenFactoryFlaskApp(OpenFactoryApp):
         # internal state
         self._server = None
         self._thread_exception = None
+        self._metrics_path = None
 
         self.configure_routes()
 
@@ -426,7 +427,7 @@ class OpenFactoryFlaskApp(OpenFactoryApp):
         path = os.getenv("METRICS_ENDPOINT", "/metrics")
 
         # Already registered by this method -> do nothing
-        if getattr(self, "_metrics_path", None) == path:
+        if self._metrics_path == path:
             return
 
         # Prevent overriding an existing route

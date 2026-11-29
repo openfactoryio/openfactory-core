@@ -2,6 +2,7 @@ import unittest
 import threading
 import time
 import json
+import os
 
 from urllib.request import urlopen, Request
 from unittest.mock import patch, MagicMock
@@ -36,10 +37,8 @@ class _HTTPTestApp(OpenFactoryFlaskApp):
             })
 
 
-class TestOpenFactoryFlaskAppHTTP(unittest.TestCase):
-    """
-    Test if Flask app in the OpenFactoryFlaskApp indeed talks with endpoints
-    """
+class _FlaskAppHTTPTestBase(unittest.TestCase):
+    """ Shared setup for Flask HTTP tests. """
 
     def setUp(self):
 
@@ -70,6 +69,8 @@ class TestOpenFactoryFlaskAppHTTP(unittest.TestCase):
         self.mock_nats_subscriber = self.nats_subscriber_patcher.start()
         self.addCleanup(self.nats_subscriber_patcher.stop)
 
+    def create_app(self):
+        """ Create the Flask application and its HTTP test client. """
         self.app = _HTTPTestApp(
             ksqlClient=self.ksql_mock,
             bootstrap_servers="mock",
@@ -77,6 +78,21 @@ class TestOpenFactoryFlaskAppHTTP(unittest.TestCase):
         )
 
         self.client = self.app.app.test_client()
+
+
+class TestOpenFactoryFlaskAppHTTP(_FlaskAppHTTPTestBase):
+    """
+    Test if Flask app in the OpenFactoryFlaskApp indeed talks with endpoints
+    """
+
+    def setUp(self):
+        super().setUp()
+        # Ensure regular HTTP tests run without a development path prefix.
+        self.root_path_patcher = patch.dict("os.environ")
+        self.root_path_patcher.start()
+        self.addCleanup(self.root_path_patcher.stop)
+        os.environ.pop("OPENFACTORY_ROOT_PATH", None)
+        self.create_app()
 
     def test_get_root(self):
 
@@ -107,25 +123,6 @@ class TestOpenFactoryFlaskAppHTTP(unittest.TestCase):
         response = self.client.get("/unknown")
 
         self.assertEqual(response.status_code, 404)
-
-    def test_forwarded_prefix_applies_to_redirects(self):
-        """ ProxyFix should apply forwarded prefix to redirects. """
-
-        @self.app.app.route("/redirect")
-        def redirect_route():
-            from flask import redirect, url_for
-            return redirect(url_for("root"))
-
-        response = self.client.get(
-            "/redirect",
-            headers={
-                "X-Forwarded-Prefix": "/my-app"
-            },
-            follow_redirects=False
-        )
-
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.headers["Location"], "/my-app/")
 
     def test_get_metrics(self):
         """ Should expose Prometheus metrics at the default endpoint. """
@@ -173,6 +170,102 @@ class TestOpenFactoryFlaskAppHTTP(unittest.TestCase):
         response = self.client.get("/metrics")
 
         self.assertEqual(response.status_code, 404)
+
+
+class TestOpenFactoryFlaskAppHTTPDevRouting(_FlaskAppHTTPTestBase):
+    """ Test path-based and hostname-based routing in development environments. """
+
+    def setUp(self):
+        super().setUp()
+
+        # Simulate an OpenFactory development environment with path-based routing.
+        self.root_path_patcher = patch.dict(
+            "os.environ",
+            {"OPENFACTORY_ROOT_PATH": "/my-app"}
+        )
+        self.root_path_patcher.start()
+        self.addCleanup(self.root_path_patcher.stop)
+
+        self.create_app()
+
+    def test_forwarded_prefix_applies_to_redirects(self):
+        """ ProxyFix should apply forwarded prefix to redirects. """
+
+        @self.app.app.route("/redirect")
+        def redirect_route():
+            from flask import redirect, url_for
+            return redirect(url_for("root"))
+
+        response = self.client.get(
+            "/redirect",
+            headers={
+                "X-Forwarded-Prefix": "/my-app"
+            },
+            environ_overrides={"SCRIPT_NAME": ""},
+            follow_redirects=False
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["Location"], "/my-app/")
+
+    def test_redirect_without_forwarded_prefix(self):
+        """ Hostname-based redirects should not include the application prefix. """
+
+        @self.app.app.route("/redirect")
+        def redirect_route():
+            from flask import redirect, url_for
+            return redirect(url_for("root"))
+
+        response = self.client.get(
+            "/redirect",
+            base_url="http://localhost/",
+            environ_overrides={"SCRIPT_NAME": ""},
+            follow_redirects=False
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["Location"], "/")
+
+    def test_trailing_slash_redirect_with_forwarded_prefix(self):
+        """ Automatic redirects should preserve the forwarded prefix. """
+
+        @self.app.app.route("/assets/")
+        def assets():
+            return jsonify([])
+
+        response = self.client.get(
+            "/assets",
+            base_url="http://localhost/",
+            headers={"X-Forwarded-Prefix": "/my-app"},
+            environ_overrides={"SCRIPT_NAME": ""},
+            follow_redirects=False
+        )
+
+        self.assertEqual(response.status_code, 308)
+        self.assertEqual(
+            response.headers["Location"],
+            "http://localhost/my-app/assets/"
+        )
+
+    def test_trailing_slash_redirect_without_forwarded_prefix(self):
+        """ Hostname-based redirects should not include the application prefix. """
+
+        @self.app.app.route("/assets/")
+        def assets():
+            return jsonify([])
+
+        response = self.client.get(
+            "/assets",
+            base_url="http://localhost/",
+            environ_overrides={"SCRIPT_NAME": ""},
+            follow_redirects=False
+        )
+
+        self.assertEqual(response.status_code, 308)
+        self.assertEqual(
+            response.headers["Location"],
+            "http://localhost/assets/"
+        )
 
 
 class TestOpenFactoryFlaskAppConcurrency(unittest.TestCase):

@@ -1,4 +1,5 @@
 
+import os
 import unittest
 import asyncio
 import json
@@ -54,10 +55,8 @@ class _HTTPTestApp(OpenFactoryStreamlitApp):
         )
 
 
-class TestOpenFactoryStreamlitAppHTTP(unittest.TestCase):
-    """
-    Test HTTP and WebSocket endpoints of OpenFactoryStreamlitApp.
-    """
+class _StreamlitAppHTTPTestBase(unittest.TestCase):
+    """ Shared setup for Streamlit HTTP tests. """
 
     def setUp(self):
 
@@ -109,6 +108,9 @@ class TestOpenFactoryStreamlitAppHTTP(unittest.TestCase):
             encoding="utf-8"
         )
 
+    def create_app(self):
+        """ Create the Streamlit application and its HTTP test client. """
+
         self.app = _HTTPTestApp(
             ksqlClient=self.ksql_mock,
             bootstrap_servers="mock",
@@ -119,6 +121,21 @@ class TestOpenFactoryStreamlitAppHTTP(unittest.TestCase):
 
         # Start and stop the Streamlit ASGI lifespan.
         self.client = self.enterContext(TestClient(self.app.app))
+
+
+class TestOpenFactoryStreamlitAppHTTP(_StreamlitAppHTTPTestBase):
+    """
+    Test HTTP and WebSocket endpoints of OpenFactoryStreamlitApp.
+    """
+
+    def setUp(self):
+        super().setUp()
+        # Ensure regular HTTP tests run without a development path prefix.
+        self.root_path_patcher = patch.dict("os.environ")
+        self.root_path_patcher.start()
+        self.addCleanup(self.root_path_patcher.stop)
+        os.environ.pop("OPENFACTORY_ROOT_PATH", None)
+        self.create_app()
 
     def test_get_root(self):
         """ Should serve the Streamlit frontend. """
@@ -243,6 +260,67 @@ class TestOpenFactoryStreamlitAppHTTP(unittest.TestCase):
                 response = self.client.get("/_stcore/health")
 
                 self.assertEqual(response.status_code, 200)
+
+
+class TestOpenFactoryStreamlitAppHTTPDevRouting(_StreamlitAppHTTPTestBase):
+    """ Test Streamlit HTTP and WebSocket routing in OpenFactory development environments. """
+
+    def setUp(self):
+        super().setUp()
+        # Simulate an OpenFactory development environment with path-based routing.
+        self.root_path_patcher = patch.dict(
+            "os.environ",
+            {"OPENFACTORY_ROOT_PATH": "/demo-streamlit-app"}
+        )
+        self.root_path_patcher.start()
+        self.addCleanup(self.root_path_patcher.stop)
+        self.create_app()
+
+    def test_get_root_with_forwarded_prefix(self):
+        """ Should serve the frontend after Traefik strips the application prefix. """
+
+        response = self.client.get(
+            "/",
+            headers={"X-Forwarded-Prefix": "/demo-streamlit-app"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("text/html", response.headers["content-type"])
+        self.assertIn('id="root"', response.text)
+
+    def test_get_root_without_forwarded_prefix(self):
+        """ Should also serve the frontend through hostname-based routing. """
+
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("text/html", response.headers["content-type"])
+        self.assertIn('id="root"', response.text)
+
+    def test_get_health_with_forwarded_prefix(self):
+        """ Should serve the native health endpoint through path-based routing. """
+
+        response = self.client.get(
+            "/_stcore/health",
+            headers={"X-Forwarded-Prefix": "/demo-streamlit-app"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.text.strip(), "ok")
+
+    def test_websocket_connection_with_forwarded_prefix(self):
+        """ Should accept a WebSocket connection after Traefik strips the prefix. """
+
+        with self.client.websocket_connect(
+            "/_stcore/stream",
+            headers={"X-Forwarded-Prefix": "/demo-streamlit-app"},
+            subprotocols=["streamlit"]
+        ) as websocket:
+
+            self.assertEqual(
+                websocket.accepted_subprotocol,
+                "streamlit"
+            )
 
 
 class TestOpenFactoryStreamlitAppConcurrency(unittest.IsolatedAsyncioTestCase):

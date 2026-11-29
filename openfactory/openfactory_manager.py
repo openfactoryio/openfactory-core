@@ -203,7 +203,7 @@ class OpenFactoryManager(OpenFactory):
 
                 # trailing slash redirect middleware
                 f"traefik.http.middlewares.{redirect_middleware}.redirectregex.regex":
-                    f"^({path_prefix})(\\?.*)?$",
+                    rf"^(https?://[^/]+{re.escape(path_prefix)})(\?.*)?$",
                 f"traefik.http.middlewares.{redirect_middleware}.redirectregex.replacement":
                     "${1}/${2}",
             })

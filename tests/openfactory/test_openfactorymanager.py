@@ -1,5 +1,6 @@
 import unittest
 import docker
+import re
 from unittest.mock import patch, MagicMock, call
 from openfactory.schemas.common import Deploy, Resources, ResourcesDefinition, Placement
 from openfactory.schemas.apps import OpenFactoryAppSchema
@@ -239,10 +240,10 @@ class TestOpenFactoryManager(unittest.TestCase):
             f"Host(`localhost`) && PathPrefix(`{path_prefix}`)"
         )
 
-        # middleware chain
-        self.assertIn(
-            f"traefik.http.routers.{name}-external.middlewares",
-            labels
+        # Redirect middleware must execute before StripPrefix
+        self.assertEqual(
+            labels[f"traefik.http.routers.{name}-external.middlewares"],
+            f"{name}-slash,{name}-strip"
         )
 
         # strip prefix middleware
@@ -250,6 +251,70 @@ class TestOpenFactoryManager(unittest.TestCase):
             labels[f"traefik.http.middlewares.{name}-strip.stripprefix.prefixes"],
             path_prefix
         )
+
+    @patch.dict("os.environ", {"OPENFACTORY_ENV": "dev"})
+    def test_build_traefik_labels_trailing_slash_redirect(self):
+        """ Should redirect application root URLs without a trailing slash. """
+
+        app = OpenFactoryAppSchema(
+            uuid="APP123",
+            image="demo",
+            routing={
+                "expose": True,
+                "port": 8000,
+                "canonical_hostname": "app.example.com"
+            }
+        )
+
+        labels = self.manager._build_traefik_labels(app)
+
+        name = "ofa-app123"
+
+        regex = labels[
+            f"traefik.http.middlewares.{name}-slash.redirectregex.regex"
+        ]
+
+        replacement = labels[
+            f"traefik.http.middlewares.{name}-slash.redirectregex.replacement"
+        ]
+
+        self.assertEqual(replacement, "${1}/${2}")
+
+        # URLs requiring a trailing slash redirect
+        matching_urls = [
+            "http://localhost/app123",
+            "http://localhost/app123?x=1",
+            "http://localhost:8080/app123",
+            "https://localhost/app123",
+        ]
+
+        for url in matching_urls:
+            with self.subTest(url=url):
+                self.assertIsNotNone(re.fullmatch(regex, url))
+
+        # URLs that must not be redirected
+        non_matching_urls = [
+            "http://localhost/app123/",
+            "http://localhost/app123/?x=1",
+            "http://localhost/app123/docs",
+            "http://localhost/app123/api/assets",
+            "http://localhost/app123/api/assets/",
+            "http://localhost/app123-other",
+        ]
+
+        for url in non_matching_urls:
+            with self.subTest(url=url):
+                self.assertIsNone(re.fullmatch(regex, url))
+
+        # Verify capture groups used by the Traefik replacement
+        match = re.fullmatch(
+            regex,
+            "http://localhost/app123?x=1&y=2"
+        )
+
+        self.assertIsNotNone(match)
+        self.assertEqual(match.group(1), "http://localhost/app123")
+        self.assertEqual(match.group(2), "?x=1&y=2")
 
     @patch.dict("os.environ", {}, clear=True)
     def test_build_traefik_labels_no_dev_mode_no_path_prefix(self):

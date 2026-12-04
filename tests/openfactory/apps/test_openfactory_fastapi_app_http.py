@@ -1,6 +1,7 @@
 import unittest
 import os
 from unittest.mock import patch, MagicMock
+from fastapi import Request
 from fastapi.testclient import TestClient
 from prometheus_client import CollectorRegistry, Counter, CONTENT_TYPE_LATEST
 from openfactory.apps import OpenFactoryFastAPIApp
@@ -24,6 +25,10 @@ class _HTTPTestApp(OpenFactoryFastAPIApp):
         @self.api.post("/move")
         async def move(x: float, y: float):
             return {"x": x, "y": y}
+
+        @self.api.get("/url")
+        async def generate_url(request: Request):
+            return {"url": str(request.url_for("move"))}
 
 
 class _FastAPIAppHTTPTestBase(unittest.TestCase):
@@ -184,5 +189,147 @@ class TestOpenFactoryFastAPIAppHTTPDevRouting(_FastAPIAppHTTPTestBase):
         self.assertEqual(response.status_code, 307)
         self.assertEqual(
             response.headers["location"],
+            "http://testserver/move"
+        )
+
+    def test_swagger_ui_with_forwarded_prefix(self):
+        """ Swagger UI should use the application path prefix. """
+
+        response = self.client.get(
+            "/docs",
+            headers={"X-Forwarded-Prefix": "/demo-fastapi-app"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            "url: '/demo-fastapi-app/openapi.json'",
+            response.text
+        )
+
+    def test_swagger_ui_without_forwarded_prefix(self):
+        """ Swagger UI should work with hostname-based routing. """
+
+        response = self.client.get("/docs")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            "url: '/openapi.json'",
+            response.text
+        )
+
+    def test_swagger_ui_with_invalid_forwarded_prefix(self):
+        """ Swagger UI should ignore an unexpected forwarded prefix. """
+
+        response = self.client.get(
+            "/docs",
+            headers={"X-Forwarded-Prefix": "/invalid-prefix"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            "url: '/openapi.json'",
+            response.text
+        )
+
+    def test_openapi_with_forwarded_prefix(self):
+        """ OpenAPI schema should include the application path prefix. """
+
+        response = self.client.get(
+            "/openapi.json",
+            headers={"X-Forwarded-Prefix": "/demo-fastapi-app"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        schema = response.json()
+
+        self.assertEqual(
+            schema["servers"],
+            [{"url": "/demo-fastapi-app"}]
+        )
+        self.assertIn("/move", schema["paths"])
+
+    def test_openapi_without_forwarded_prefix(self):
+        """ OpenAPI schema should work with hostname-based routing. """
+
+        response = self.client.get("/openapi.json")
+
+        self.assertEqual(response.status_code, 200)
+
+        schema = response.json()
+
+        self.assertNotIn("servers", schema)
+        self.assertIn("/move", schema["paths"])
+
+    def test_openapi_with_invalid_forwarded_prefix(self):
+        """ OpenAPI schema should ignore an unexpected forwarded prefix. """
+
+        response = self.client.get(
+            "/openapi.json",
+            headers={"X-Forwarded-Prefix": "/invalid-prefix"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("servers", response.json())
+
+    def test_openapi_alternating_routing_modes(self):
+        """ OpenAPI schema should remain independent of previous requests. """
+
+        for prefix in ("", "/demo-fastapi-app", "", "/demo-fastapi-app", ""):
+            with self.subTest(prefix=prefix):
+                headers = {"X-Forwarded-Prefix": prefix} if prefix else {}
+
+                response = self.client.get(
+                    "/openapi.json",
+                    headers=headers
+                )
+
+                self.assertEqual(response.status_code, 200)
+
+                schema = response.json()
+
+                if prefix:
+                    self.assertEqual(schema["servers"], [{"url": prefix}])
+                else:
+                    self.assertNotIn("servers", schema)
+
+                self.assertIn("/move", schema["paths"])
+
+    def test_url_generation_with_forwarded_prefix(self):
+        """ Generated URLs should include the application path prefix. """
+
+        response = self.client.get(
+            "/url",
+            headers={"X-Forwarded-Prefix": "/demo-fastapi-app"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()["url"],
+            "http://testserver/demo-fastapi-app/move"
+        )
+
+    def test_url_generation_without_forwarded_prefix(self):
+        """ Hostname-based URLs should not include the application prefix. """
+
+        response = self.client.get("/url")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()["url"],
+            "http://testserver/move"
+        )
+
+    def test_url_generation_with_invalid_forwarded_prefix(self):
+        """ URL generation should ignore an unexpected forwarded prefix. """
+
+        response = self.client.get(
+            "/url",
+            headers={"X-Forwarded-Prefix": "/invalid-prefix"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()["url"],
             "http://testserver/move"
         )

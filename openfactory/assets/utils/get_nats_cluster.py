@@ -1,5 +1,6 @@
+
 import requests
-from openfactory.exceptions import OFAConfigurationException
+from openfactory.exceptions import OFANATSDiscoveryException
 
 
 def get_nats_cluster_url(asset_uuid: str, asset_router_url: str) -> str:
@@ -8,27 +9,65 @@ def get_nats_cluster_url(asset_uuid: str, asset_router_url: str) -> str:
 
     Args:
         asset_uuid (str): The asset UUID.
-        asset_router_url (str): Asset router URL.
+        asset_router_url (str): Asset Router URL.
 
     Returns:
-        str: The nats_url of the asset.
+        str: The NATS URL of the asset.
 
     Raises:
-        requests.exceptions.RequestException: If the HTTP request fails.
-        ValueError: If the response is not valid JSON or nats_url is missing.
+        OFANATSDiscoveryException: If NATS cluster discovery fails.
     """
-    url = f"{asset_router_url}/asset/{asset_uuid}"
+    url = f"{asset_router_url.rstrip('/')}/asset/{asset_uuid}"
+    context = (
+        f"Failed to discover NATS cluster for asset '{asset_uuid}' "
+        f"via Asset Router '{asset_router_url}'."
+    )
 
     try:
-        response = requests.get(url)
-    except Exception as e:
-        raise OFAConfigurationException(f'Could not connect to Asset Router. Is ASSET_ROUTER_URL={asset_router_url} defined correctly?\n{e}')
-    response.raise_for_status()
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
 
-    data = response.json()
+    except requests.exceptions.Timeout as e:
+        raise OFANATSDiscoveryException(
+            f"{context} Request timed out. "
+            "Check Asset Router availability."
+        ) from e
+
+    except requests.exceptions.ConnectionError as e:
+        raise OFANATSDiscoveryException(
+            f"{context} Could not connect to Asset Router. "
+            "Check ASSET_ROUTER_URL and Asset Router availability."
+        ) from e
+
+    except requests.exceptions.HTTPError as e:
+        raise OFANATSDiscoveryException(
+            f"{context} HTTP {response.status_code} {response.reason}. "
+            f"Response: {response.text[:500]}. "
+            "Check Asset Router service logs."
+        ) from e
+
+    except requests.exceptions.RequestException as e:
+        raise OFANATSDiscoveryException(
+            f"{context} HTTP request failed: {e}"
+        ) from e
+
+    try:
+        data = response.json()
+    except ValueError as e:
+        raise OFANATSDiscoveryException(
+            f"{context} Asset Router returned invalid JSON."
+        ) from e
+
+    if not isinstance(data, dict):
+        raise OFANATSDiscoveryException(
+            f"{context} Expected a JSON object from Asset Router."
+        )
+
     nats_url = data.get("nats_url")
 
-    if not nats_url:
-        raise ValueError(f"'nats_url' not found in response for asset {asset_uuid}")
+    if not isinstance(nats_url, str) or not nats_url.strip():
+        raise OFANATSDiscoveryException(
+            f"{context} Missing or invalid 'nats_url' in Asset Router response."
+        )
 
     return nats_url

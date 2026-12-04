@@ -10,7 +10,8 @@ import asyncio
 from operator import eq
 from uuid import uuid4
 from typing import Literal, List, Dict, Any, Callable, Self
-from openfactory.exceptions import OFAException
+from openfactory.exceptions import OFAException, OFANATSDiscoveryException
+from openfactory.logging import configure_logger
 from openfactory.kafka import KSQLDBClient, KafkaAssetConsumer, KafkaAssetUNSConsumer, AssetProducer, CaseInsensitiveDict
 from openfactory.assets.utils import AssetAttribute, AssetNATSCallback, AsyncLoopThread, NATSSubscriber, get_nats_cluster_url
 from openfactory.schemas.command_header import CommandEnvelope, CommandHeader
@@ -163,7 +164,18 @@ class BaseAsset:
         self.producer = BaseAsset._shared_producer
 
         # Start NATS subscription to update internal state
-        self.__start_nats_consumer()
+        try:
+            self.__start_nats_consumer()
+        except OFANATSDiscoveryException as e:
+            try:
+                startup_logger = configure_logger(
+                    self.asset_uuid,
+                    prefix=self.asset_uuid.upper(),
+                )
+                startup_logger.critical("Asset initialization failed: %s", e)
+            except Exception as logging_error:
+                e.add_note(f"OpenFactory startup logging failed: {logging_error}")
+            raise
 
         # Retrieve current state from ksqlDB
         self.resync_state()

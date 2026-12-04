@@ -4,7 +4,7 @@ from unittest import TestCase
 from unittest.mock import Mock, MagicMock, patch
 from datetime import datetime
 from operator import gt
-from openfactory.exceptions import OFAException
+from openfactory.exceptions import OFAException, OFANATSDiscoveryException
 from openfactory.kafka import KSQLDBClient
 from openfactory.assets import AssetAttribute
 from openfactory.assets.asset_base import BaseAsset, KafkaAssetConsumer
@@ -73,6 +73,85 @@ class TestBaseAsset(TestCase):
         )
         # Confirm the asset is using the mock instance
         self.assertEqual(asset.producer, MockAssetProducer.return_value)
+
+    def test_nats_discovery_failure_is_logged(self, MockAssetProducer):
+        """ Test that discovery failures use the OpenFactory logger. """
+        error = OFANATSDiscoveryException("Asset Router HTTP 500")
+        self.mock_get_nats_cluster_url.side_effect = error
+
+        with patch("openfactory.assets.asset_base.AsyncLoopThread"), \
+                patch("openfactory.assets.asset_base.configure_logger") as mock_logger:
+
+            with self.assertRaises(OFANATSDiscoveryException) as ctx:
+                ValidAsset("sensor-123", self.ksql_mock)
+
+            mock_logger.assert_called_once_with(
+                "sensor-123",
+                prefix="SENSOR-123",
+            )
+
+            mock_logger.return_value.critical.assert_called_once_with(
+                "Asset initialization failed: %s",
+                error,
+            )
+
+        self.assertIs(ctx.exception, error)
+        self.MockNATSSubscriber.assert_not_called()
+        self.ksql_mock.query.assert_not_called()
+
+    def test_startup_logger_configuration_failure(self, MockAssetProducer):
+        """ Test that logger configuration failures preserve discovery errors. """
+        error = OFANATSDiscoveryException("Asset Router HTTP 500")
+        self.mock_get_nats_cluster_url.side_effect = error
+
+        with patch("openfactory.assets.asset_base.AsyncLoopThread"), \
+                patch("openfactory.assets.asset_base.configure_logger") as mock_logger:
+
+            mock_logger.side_effect = RuntimeError("Logging unavailable")
+
+            with self.assertRaises(OFANATSDiscoveryException) as ctx:
+                ValidAsset("sensor-123", self.ksql_mock)
+
+        self.assertIs(ctx.exception, error)
+        self.assertIn(
+            "OpenFactory startup logging failed: Logging unavailable",
+            ctx.exception.__notes__,
+        )
+
+    def test_startup_logging_failure(self, MockAssetProducer):
+        """ Test that logging failures preserve discovery errors. """
+        error = OFANATSDiscoveryException("Asset Router HTTP 500")
+        self.mock_get_nats_cluster_url.side_effect = error
+
+        with patch("openfactory.assets.asset_base.AsyncLoopThread"), \
+                patch("openfactory.assets.asset_base.configure_logger") as mock_logger:
+
+            mock_logger.return_value.critical.side_effect = RuntimeError(
+                "Cannot write log"
+            )
+
+            with self.assertRaises(OFANATSDiscoveryException) as ctx:
+                ValidAsset("sensor-123", self.ksql_mock)
+
+        self.assertIs(ctx.exception, error)
+        self.assertIn(
+            "OpenFactory startup logging failed: Cannot write log",
+            ctx.exception.__notes__,
+        )
+
+    def test_successful_discovery_does_not_configure_startup_logger(self, MockAssetProducer):
+        """ Test that successful initialization does not configure a startup logger. """
+        self.ksql_mock.query.return_value = []
+
+        with patch("openfactory.assets.asset_base.AsyncLoopThread"), \
+                patch("openfactory.assets.asset_base.configure_logger") as mock_logger:
+
+            asset = ValidAsset("sensor-123", self.ksql_mock)
+
+            mock_logger.assert_not_called()
+
+        self.assertEqual(asset.asset_uuid, "sensor-123")
+        self.MockNATSSubscriber.return_value.start.assert_called_once()
 
     def test_asset_router_url_explicit(self, MockAssetProducer):
         """ Test explicite definition of asset_router_url """

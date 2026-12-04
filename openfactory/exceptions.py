@@ -14,3 +14,8 @@ class OFAConfigurationException(Exception):
 class OFAException(Exception):
     """ A general error in OpenFactory. """
     pass
+
+
+class OFANATSDiscoveryException(OFAException):
+    """ Failed to discover the NATS cluster for an asset. """
+    pass

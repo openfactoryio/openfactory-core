@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import patch, MagicMock, AsyncMock
 import asyncio
+import warnings
 from fastapi import FastAPI
 from openfactory.apps import OpenFactoryFastAPIApp
 
@@ -154,6 +155,36 @@ class TestOpenFactoryFastAPIApp(unittest.TestCase):
             metrics_port=5000,
             metrics_path="/prometheus"
         )
+
+    def test_initialization_without_deprecated_root_path(self):
+        """ Should initialize without using the deprecated root_path parameter. """
+
+        with patch.dict(
+            "os.environ",
+            {"OPENFACTORY_ROOT_PATH": "/demo-fastapi-app"}
+        ):
+            with patch(
+                "openfactory.apps.ofa_fastapi_app.FastAPI",
+                wraps=FastAPI
+            ) as mock_fastapi:
+                with warnings.catch_warnings():
+                    warnings.filterwarnings(
+                        "error",
+                        message=r".*root_path.*deprecated.*"
+                    )
+
+                    OpenFactoryFastAPIApp(
+                        ksqlClient=self.ksql_mock,
+                        bootstrap_servers="mock",
+                        asset_router_url="mock",
+                        test_mode=True
+                    )
+
+                mock_fastapi.assert_called_once()
+                self.assertNotIn(
+                    "root_path",
+                    mock_fastapi.call_args.kwargs
+                )
 
 
 class TestOpenFactoryFastAPIAppAsync(unittest.IsolatedAsyncioTestCase):

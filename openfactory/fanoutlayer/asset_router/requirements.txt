@@ -1,2 +1,6 @@
 fastapi
 uvicorn[standard]
+
+# Temporary workaround for FastAPI's OpenTelemetry logging incompatibility.
+# See https://github.com/openfactoryio/openfactory-core/issues/484
+opentelemetry-api>=1.44.0,<1.46.0

@@ -1,3 +1,4 @@
+
 import asyncio
 import os
 import uvicorn
@@ -226,9 +227,6 @@ class OpenFactoryFastAPIApp(OpenFactoryApp):
         # exposed behind a path prefix (e.g. via Traefik PathPrefix routing such as
         # http://localhost/<app-name> in devcontainers).
         #
-        # In that case, FastAPI must be aware of this prefix to correctly generate
-        # URLs for OpenAPI/Swagger and any relative paths. This is done via `root_path`.
-        #
         # Example:
         #   External URL: http://localhost/demo-fastapi-app/docs
         #   → OPENFACTORY_ROOT_PATH=/demo-fastapi-app
@@ -237,16 +235,13 @@ class OpenFactoryFastAPIApp(OpenFactoryApp):
         # coexist. The middleware below determines the effective root path
         # for each incoming HTTP request using the X-Forwarded-Prefix header.
         #
-        # `root_path_in_servers=True` ensures that the OpenAPI schema (used by Swagger UI)
-        # includes the correct base path automatically.
+        # OPENFACTORY_ROOT_PATH is used to validate the forwarded prefix.
+        # It must match the Traefik PathPrefix configuration.
         #
-        # Important:
-        # - This must match the Traefik PathPrefix configuration.
-        # - It should NOT be set for pure host-based routing.
-        #
+        # `root_path_in_servers=True` ensures that the OpenAPI schema
+        # includes the effective root path for each request.
         root_path = os.getenv("OPENFACTORY_ROOT_PATH", "")
         self.api = FastAPI(
-            root_path=root_path,
             root_path_in_servers=True,
             version=self.application_version.value,
             title=self.asset_uuid,

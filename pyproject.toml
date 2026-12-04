@@ -34,7 +34,10 @@ dependencies = [
 [project.optional-dependencies]
 fastapi = [
     "fastapi>=0.141.1,<1.0",
-    "uvicorn[standard]>=0.52.4,<1.0"
+    "uvicorn[standard]>=0.52.4,<1.0",
+    # Temporary workaround for FastAPI's OpenTelemetry logging incompatibility.
+    # See https://github.com/openfactoryio/openfactory-core/issues/484
+    "opentelemetry-api>=1.44.0,<1.46.0",
 ]
 
 flask = [

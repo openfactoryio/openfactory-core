@@ -22,6 +22,12 @@ in real-world industrial environments.
 
 For a clear vision and guiding principles of OpenFactory, see the :doc:`OpenFactory Manifesto <MANIFESTO>`.
 
+New to OpenFactory?
+-------------------
+
+Start with :doc:`discover` to learn what OpenFactory is, what you can do with
+it, and how Administrators, Managers and Application Developers work together.
+
 API Reference
 -------------
 
@@ -31,6 +37,7 @@ API Reference
 .. toctree::
    :hidden:
 
+   discover
    about
    architecture
    guide

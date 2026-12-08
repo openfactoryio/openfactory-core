@@ -145,3 +145,19 @@ def setup(app):
 
     # Resolve Streamlit references not available through Intersphinx
     app.connect("missing-reference", resolve_streamlit_reference)
+
+    app.connect("html-page-context", configure_page_navigation)
+
+
+def configure_page_navigation(app, pagename, templatename, context, doctree):
+    """Enable sequential navigation in selected documentation sections."""
+
+    sequential_sections = (
+        "discover/",
+        "architecture/",
+        "guide/",
+    )
+
+    context["theme_show_prev_next"] = pagename.startswith(
+        sequential_sections
+    )

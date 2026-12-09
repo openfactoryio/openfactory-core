@@ -2,7 +2,7 @@
 
 OpenFactory is not a single application. It is an ecosystem of related software components, development tools, example applications and simulated devices.
 
-The projects are maintained in the [OpenFactory GitHub organization](https://github.com/openfactoryio). Each repository serves a different purpose, and you do not need to install or understand all of them to use OpenFactory.
+The projects are maintained in the [OpenFactory GitHub organization](https://github.com/openfactoryio). Each repository serves a different purpose. Installation or knowledge of all components is not required.
 
 ## The main components
 
@@ -32,7 +32,7 @@ The Demo repository brings several of these elements together in a small factory
 
 ~~~{grid-item-card} {fas}`compass` I want to understand or try OpenFactory
 
-Explore the [Demo repository](https://github.com/openfactoryio/openfactory-demo) and the [OpenFactory architecture](../architecture.rst). A small virtual factory is a useful way to see how the pieces work together without connecting production equipment.
+[Hello World](hello_world.md) provides a first hands-on experience of OpenFactory, starting from an empty project. A more complete factory example is available in the [Demo repository](https://github.com/openfactoryio/openfactory-demo), and a deeper technical perspective is provided in the [OpenFactory architecture](../architecture.rst).
 ~~~
 
 ~~~{grid-item-card} {fas}`server` I want to provide an OpenFactory platform
@@ -49,7 +49,7 @@ Explore the [User Guide](../guide.rst), the [Connectors](https://github.com/open
 
 ~~~{grid-item-card} {fas}`code` I want to develop an application
 
-Start with the [SDK](https://github.com/openfactoryio/openfactory-sdk) and the [Application Framework reference](../api/apps/index.rst). Use virtual assets and existing application examples to familiarize yourself with how applications interact with OpenFactory.
+Start with the [SDK](https://github.com/openfactoryio/openfactory-sdk) and the [Application Framework reference](../api/apps/index.rst). Virtual assets and existing application examples demonstrate how applications interact with OpenFactory.
 ~~~
 ````
 
@@ -67,4 +67,14 @@ Consult the license of each component before using it, particularly for commerci
 
 ---
 
-You now have a conceptual picture of OpenFactory, its capabilities, the people who work with it and the components that support them. The next step is to experience a running OpenFactory environment, or to explore the documentation and repositories relevant to your role.
+The preceding pages introduce OpenFactory, its capabilities, its user roles and the components that support them.
+
+These concepts are put into practice in Hello World. A virtual production machine is deployed locally using the OpenFactory SDK, operated through a web interface, and inspected through OpenFactory. No physical equipment or application programming is required.
+
+```{button-ref} /discover/hello_world
+:ref-type: doc
+:color: primary
+:outline:
+
+{fas}`rocket` Try Hello World
+```

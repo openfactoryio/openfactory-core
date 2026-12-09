@@ -1,6 +1,6 @@
 # Who uses OpenFactory?
 
-Building a connected factory involves different kinds of work. Someone must provide the computing environment, someone must define which devices and applications belong to the factory, and someone must develop the applications that make the factory useful.
+Building a connected factory involves different kinds of work. Someone must provide the computing environment, someone must configure OpenFactory and define which devices and applications belong to the factory, and someone must develop the applications that make the factory useful.
 
 OpenFactory documentation distinguishes three main roles: **Administrator**, **Manager** and **Application Developer**. These roles describe responsibilities, not job titles or built-in permission levels. One person may fulfill all three roles, especially in a laboratory or small factory.
 
@@ -8,28 +8,30 @@ OpenFactory documentation distinguishes three main roles: **Administrator**, **M
 
 > {fas}`server` *I make sure the platform works.*
 
-The Administrator provides and maintains the environment in which OpenFactory operates. The Administrator is concerned primarily with the infrastructure and platform services, rather than the logic of individual industrial applications.
+The Administrator provides and maintains the infrastructure on which OpenFactory operates. This includes the computing environment and generic infrastructure services required by the framework. The Administrator does not deploy or configure OpenFactory-specific runtime components.
 
 Typical responsibilities include:
 
 - Preparing the computing, networking and storage environment.
-- Configuring the streaming backbone, container runtime and OpenFactory platform services.
+- Providing and maintaining the container runtime, streaming infrastructure and supporting services such as Kafka, ksqlDB, NATS, Traefik and Prometheus.
 - Providing the connectivity and configuration needed by Managers and Application Developers.
-- Monitoring platform health, managing access and planning updates and recovery.
+- Monitoring infrastructure health, managing access and planning infrastructure updates and recovery.
 - Scaling infrastructure capacity as the number of producers, consumers and processing services grows.
 
-An Administrator may be an IT or OT infrastructure specialist, a system administrator or an engineer responsible for an industrial computing environment.
+An Administrator may be an IT or OT infrastructure specialist, a system administrator or an engineer responsible for an industrial computing environment. Specific knowledge of OpenFactory is not required in principle; the Administrator works with the infrastructure technologies and provides the access and configuration information needed by the Manager.
 
-**The result of the Administrator's work:** an operational OpenFactory environment that other people can use.
+**The result of the Administrator's work:** operational infrastructure ready to host an OpenFactory system.
 
 ## OpenFactory Manager
 
 > {fas}`industry` *I define what runs in my factory.*
 
-The Manager is responsible for the composition of the factory within OpenFactory: the devices that are integrated, how assets are organized and the applications that are deployed.
+The Manager is responsible for configuring, deploying and maintaining the OpenFactory system on the infrastructure provided by the Administrator. This includes the OpenFactory runtime and the composition of the factory: the devices that are integrated, how assets are organized and the applications that are deployed.
 
 Typical responsibilities include:
 
+- Configuring OpenFactory and deploying its runtime components, including the required Kafka topics, stream processing topology, Asset Router, Asset Forwarders and Metrics Registry.
+- Deploying and configuring the connectors required by the factory.
 - Describing devices and applications using configuration files.
 - Organizing assets within the factory's Unified Namespace.
 - Deploying, inspecting, updating and removing devices and applications.
@@ -38,9 +40,11 @@ Typical responsibilities include:
 
 A Manager may be an automation engineer, system integrator or other person responsible for the digital configuration of a factory. The term does not necessarily refer to a production manager or a management position in the organization.
 
-The Manager is not required to write application code to deploy and use an existing application. As the factory grows, the Manager continues to use the same asset model and deployment tools.
+The Manager is not required to administer the underlying infrastructure or write application code to deploy and use an existing application. As the factory grows, the Manager continues to use the same asset model and deployment tools.
 
-**The result of the Manager's work:** a configured and functioning digital factory.
+**The result of the Manager's work:** a configured and functioning OpenFactory system representing the digital factory.
+
+The [Managing OpenFactory](../guide/managing.rst) section of the User Guide describes this role in detail.
 
 ## OpenFactory Application Developer
 
@@ -64,19 +68,19 @@ An Application Developer may be a software engineer, automation engineer, resear
 
 Imagine that a factory needs temperature monitoring for a new production area.
 
-1. The Administrator provides a functioning OpenFactory environment and the necessary infrastructure connectivity.
-2. The Manager defines the temperature sensor, places it in the Unified Namespace and deploys it using the appropriate connector.
+1. The Administrator provides operational infrastructure, the necessary connectivity and access permissions.
+2. The Manager configures and deploys the OpenFactory runtime if it is not already in place, deploys the required connector, defines the temperature sensor, places it in the Unified Namespace and integrates it into OpenFactory.
 3. The Application Developer creates and tests an alarm application using a virtual sensor, and provides a versioned container image and deployment configuration.
 4. The Manager deploys the application in the factory and verifies that it works with the intended sensor.
 5. The Administrator, Manager and Application Developer cooperate when diagnosing issues or introducing changes, according to their respective responsibilities.
 
 ```{mermaid}
 flowchart TD
-    Admin[Administrator] -->|Provides| Platform[OpenFactory environment]
+    Admin[Administrator] -->|Provides| Platform[Operational infrastructure]
     Dev[Application Developer] -->|Provides| App[Deployable applications]
     Platform --> Manager[Manager]
     App --> Manager
-    Manager -->|Defines and deploys| Factory[Digital factory: assets and applications]
+    Manager -->|Defines and deploys| Factory["OpenFactory system<br/>Runtime, devices and applications"]
 ```
 
 The diagram illustrates the division of responsibilities, not an organizational hierarchy or a mandatory deployment workflow.
@@ -85,8 +89,8 @@ The diagram illustrates the division of responsibilities, not an organizational 
 
 | If your main goal is to... | Start as a... |
 | --- | --- |
-| Set up or maintain OpenFactory infrastructure | Administrator |
-| Connect equipment and deploy existing applications | Manager |
+| Provide or maintain the underlying infrastructure | Administrator |
+| Configure OpenFactory, integrate equipment and deploy applications | Manager |
 | Create new software capabilities | Application Developer |
 | Explore OpenFactory in a laboratory or on your own computer | Any or all of the three roles |
 

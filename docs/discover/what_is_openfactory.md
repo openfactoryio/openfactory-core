@@ -54,6 +54,57 @@ This is the idea behind *Factories as Code*.
 
 This allows a factory to be viewed not simply as a collection of isolated machines, but as a system of interacting assets and services.
 
+## Designed to evolve
+
+```{admonition} Continuous evolution
+:class: note
+
+{fas}`seedling` A factory is never a finished system. OpenFactory provides a foundation on which industrial systems can evolve continuously.
+```
+
+Establishing the digital infrastructure of a factory requires an initial investment. The objective of OpenFactory is to make subsequent changes easier by providing a common environment for integrating equipment, deploying applications and defining industrial coordination logic.
+
+Once the framework is in place:
+
+- New equipment can make its data available to existing applications.
+- New applications can use information from already integrated equipment.
+- Existing applications can be replaced or extended independently.
+- New industrial capabilities can be created by combining existing assets and applications.
+
+### Integrate once, use many times
+
+The value of an integration is not limited to the application that initially motivated it.
+
+Consider a sensor initially integrated into OpenFactory to provide measurements to a monitoring dashboard. Later, these same measurements may be used by an alarm application, a quality analysis application, a process optimization application or a production coordination application.
+
+```{mermaid}
+flowchart LR
+    Sensor[Sensor] --> Gateway[Gateway]
+    Gateway --> OFA["OpenFactory<br/>Shared asset events"]
+    OFA --> Dashboard["Monitoring<br/>dashboard"]
+    OFA --> Alarm["Alarm<br/>application"]
+    OFA --> Quality["Quality<br/>analysis"]
+    OFA --> Optimization["Process<br/>optimization"]
+    OFA --> Coordination["Production<br/>coordination"]
+
+    classDef existing fill:#e6ebf7,stroke:#6488bf,color:#111827
+    classDef added fill:#e4f2ec,stroke:#479b80,color:#111827
+    class Sensor,Gateway,OFA,Dashboard existing
+    class Alarm,Quality,Optimization,Coordination added
+```
+
+The blue components represent the initial integration. The green components represent new capabilities that reuse the existing data.
+
+Introducing these applications does not require additional connections to the sensor or repeated acquisition of the same measurements. The original data acquisition remains unchanged, regardless of how many applications consume the resulting events.
+
+Additional consumption requirements are handled by the data distribution layer, which can be scaled independently of data acquisition. Additional applications may require additional computing and messaging resources, but consuming existing measurements does not increase the acquisition workload on the sensor or its gateway.
+
+Each new integration therefore enriches the possibilities offered by the entire system, including future applications that were not even considered when the integration was initially implemented.
+
+Rather than repeatedly building isolated solutions to individual problems, OpenFactory enables the digital system of a factory to evolve incrementally, preserving and building upon previous investments.
+
+The objective is not to eliminate the engineering effort required to introduce new functionality, but to reduce the integration effort associated with each successive change.
+
 ## Designed to scale from the beginning
 
 ```{admonition} Scalable by design

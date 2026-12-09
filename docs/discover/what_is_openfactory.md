@@ -2,7 +2,11 @@
 
 **OpenFactory is a deployment and coordination framework for the physical world.**
 
-It enables people to build programmable, scalable and collaborative industrial systems in which physical equipment and software applications interact through continuous streams of data, information and commands.
+OpenFactory is not primarily about connecting machines. It is about making industrial systems composable, programmable and evolvable.
+
+- **Composable:** Industrial systems are built by combining independent assets and applications.
+- **Programmable:** Industrial behavior and coordination can be defined through software.
+- **Evolvable:** New equipment, applications and capabilities can be introduced without redesigning the entire system.
 
 Engineered from the outset for distributed operation at scale, OpenFactory brings modern software engineering and DevOps principles to the physical world, making industrial systems easier to define, deploy, test, operate and evolve.
 

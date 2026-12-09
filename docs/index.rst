@@ -10,10 +10,14 @@ OpenFactory documentation
 What is OpenFactory?
 --------------------
 
-OpenFactory is an Industry 4.0 platform for orchestrating industrial assets and managing their data flows. 
-It is designed around a data-driven approach, where information is processed and acted upon as it is generated
-rather than being queried after the fact. This enables real-time data processing, supporting applications that 
-require continuous insight and responsiveness.
+**OpenFactory is a deployment and coordination framework for the physical world.**
+
+OpenFactory is not primarily about connecting machines. It is about making
+industrial systems composable, programmable and evolvable.
+
+It provides a common environment in which physical equipment and software
+applications can interact, collaborate and evolve through continuous streams
+of data, information and commands.
 
 OpenFactory aligns conceptually with the RAMI 4.0 reference architecture, particularly in how it models assets 
 and their capabilities. Its technical design choices, such as distributed deployment, service replication,

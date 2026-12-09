@@ -25,8 +25,21 @@ For a clear vision and guiding principles of OpenFactory, see the :doc:`OpenFact
 New to OpenFactory?
 -------------------
 
-Start with :doc:`discover` to learn what OpenFactory is, what you can do with
-it, and how Administrators, Managers and Application Developers work together.
+.. grid:: 1 2 2 2
+   :gutter: 2
+
+   .. grid-item-card:: :fas:`compass` Discover OpenFactory
+      :link: discover
+      :link-type: doc
+
+      Explore the vision, capabilities and fundamental concepts of OpenFactory.
+
+   .. grid-item-card:: :fas:`rocket` Hello World
+      :link: discover/hello_world
+      :link-type: doc
+
+      A first working OpenFactory system, built from scratch without physical
+      equipment or application programming.
 
 API Reference
 -------------

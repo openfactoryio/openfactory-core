@@ -18,6 +18,9 @@ extensions = [
     'sphinxcontrib.mermaid',
 ]
 
+# Mermaid diagram sizing
+mermaid_height = "auto"
+
 napoleon_google_docstring = True
 napoleon_numpy_docstring = False
 napoleon_use_rtype = False

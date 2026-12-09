@@ -54,6 +54,34 @@ This is the idea behind *Factories as Code*.
 
 This allows a factory to be viewed not simply as a collection of isolated machines, but as a system of interacting assets and services.
 
+## Bringing industrial logic together
+
+```{admonition} A common environment for industrial logic
+:class: note
+
+{fas}`layer-group` OpenFactory brings factory-level coordination logic into a common software environment while preserving distributed execution.
+```
+
+In a conventional industrial installation, the logic responsible for coordinating equipment and processes may be distributed across PLC programs, SCADA scripts, database procedures, custom software and manually configured integrations.
+
+As the factory evolves, understanding, modifying and maintaining its overall behavior can become increasingly difficult. Introducing a new industrial capability may require changes to several otherwise independent systems.
+
+OpenFactory provides a common environment in which industrial coordination logic can be implemented through applications operating on a shared asset model and continuous streams of events.
+
+For example, an application coordinating several machines does not need to implement their individual communication protocols or distribute its coordination logic across their controllers. It can interact with their OpenFactory asset representations and implement the coordination logic as an independent software component.
+
+| Conventional industrial installation | OpenFactory approach |
+| --- | --- |
+| Coordination logic distributed across PLC programs, SCADA scripts, database procedures and custom software. | Coordination logic implemented in a common software environment using shared assets and event streams. |
+| Changes may require modifications in several heterogeneous systems. | Changes can be introduced as independent applications or updates in one coherent environment. |
+| Overall behavior can be difficult to understand and maintain. | Behavior is easier to understand, test, version and evolve. |
+
+This approach makes industrial coordination logic easier to understand, develop, test, maintain and evolve using established software engineering practices.
+
+Centralizing the management of industrial logic does not imply centralized execution. Individual applications remain independent services that can be deployed and scaled across the OpenFactory cluster.
+
+Local machine control, time-critical operations and safety functions remain the responsibility of the appropriate industrial controllers and safety systems.
+
 ## Designed to evolve
 
 ```{admonition} Continuous evolution

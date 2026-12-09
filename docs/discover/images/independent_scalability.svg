@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="663" viewBox="0 0 360 442" role="img" aria-labelledby="title desc">
+  <title id="title">Independent scalability of OpenFactory</title>
+  <desc id="desc">Seven devices feed three gateways. Two Kafka partitions feed two corresponding Asset Forwarders. Five NATS nodes serve twelve consumers. The blue, purple and green layers scale according to their respective workloads.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L5 3 L0 6 Z" fill="#8491a2"/></marker>
+  </defs>
+  <rect width="360" height="442" rx="4" fill="#ffffff"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" text-anchor="middle" stroke-width="0.9">
+    <text x="180" y="16" font-size="12" font-weight="500" text-anchor="middle" fill="#111827">Physical equipment</text>
+    <rect x="12" y="25" width="26" height="24" rx="3" fill="#e6ebf7" stroke="#6488bf"/>
+    <path d="M25 49 L62 75" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="62" y="25" width="26" height="24" rx="3" fill="#e6ebf7" stroke="#6488bf"/>
+    <path d="M75 49 L62 75" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="112" y="25" width="26" height="24" rx="3" fill="#e6ebf7" stroke="#6488bf"/>
+    <path d="M125 49 L180 75" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="162" y="25" width="26" height="24" rx="3" fill="#e6ebf7" stroke="#6488bf"/>
+    <path d="M175 49 L180 75" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="212" y="25" width="26" height="24" rx="3" fill="#e6ebf7" stroke="#6488bf"/>
+    <path d="M225 49 L180 75" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="262" y="25" width="26" height="24" rx="3" fill="#e6ebf7" stroke="#6488bf"/>
+    <path d="M275 49 L298 75" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="312" y="25" width="26" height="24" rx="3" fill="#e6ebf7" stroke="#6488bf"/>
+    <path d="M325 49 L298 75" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="19" y="77" width="86" height="30" rx="4" fill="#e6ebf7" stroke="#6488bf"/>
+    <text x="62" y="96" font-size="11" font-weight="400" text-anchor="middle" fill="#111827">Gateway</text>
+    <path d="M62 107 L62 128" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="137" y="77" width="86" height="30" rx="4" fill="#e6ebf7" stroke="#6488bf"/>
+    <text x="180" y="96" font-size="11" font-weight="400" text-anchor="middle" fill="#111827">Gateway</text>
+    <path d="M180 107 L180 128" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="255" y="77" width="86" height="30" rx="4" fill="#e6ebf7" stroke="#6488bf"/>
+    <text x="298" y="96" font-size="11" font-weight="400" text-anchor="middle" fill="#111827">Gateway</text>
+    <path d="M298 107 L298 128" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="7" y="130" width="346" height="59" rx="4" fill="#eee7f7" stroke="#9472bd"/>
+    <text x="180" y="146" font-size="12" font-weight="600" text-anchor="middle" fill="#30213f">Kafka streaming backbone</text>
+    <rect x="33" y="155" width="136" height="24" rx="3" fill="#ddd0ef" stroke="#9472bd"/>
+    <text x="101" y="170" font-size="11" font-weight="400" text-anchor="middle" fill="#30213f">Partition</text>
+    <path d="M101 189 L101 208" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="46" y="210" width="110" height="30" rx="4" fill="#eee7f7" stroke="#9472bd"/>
+    <text x="101" y="229" font-size="11" font-weight="400" text-anchor="middle" fill="#30213f">Asset Forwarder</text>
+    <path d="M101 240 L101 260" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="191" y="155" width="136" height="24" rx="3" fill="#ddd0ef" stroke="#9472bd"/>
+    <text x="259" y="170" font-size="11" font-weight="400" text-anchor="middle" fill="#30213f">Partition</text>
+    <path d="M259 189 L259 208" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="204" y="210" width="110" height="30" rx="4" fill="#eee7f7" stroke="#9472bd"/>
+    <text x="259" y="229" font-size="11" font-weight="400" text-anchor="middle" fill="#30213f">Asset Forwarder</text>
+    <path d="M259 240 L259 260" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="7" y="262" width="346" height="59" rx="4" fill="#e4f2ec" stroke="#479b80"/>
+    <text x="180" y="278" font-size="12" font-weight="600" text-anchor="middle" fill="#163e31">NATS messaging infrastructure</text>
+    <rect x="14" y="288" width="58" height="23" rx="3" fill="#c6e5d8" stroke="#479b80"/>
+    <text x="43" y="303" font-size="9.5" font-weight="400" text-anchor="middle" fill="#163e31">NATS node</text>
+    <rect x="82" y="288" width="58" height="23" rx="3" fill="#c6e5d8" stroke="#479b80"/>
+    <text x="111" y="303" font-size="9.5" font-weight="400" text-anchor="middle" fill="#163e31">NATS node</text>
+    <rect x="150" y="288" width="58" height="23" rx="3" fill="#c6e5d8" stroke="#479b80"/>
+    <text x="179" y="303" font-size="9.5" font-weight="400" text-anchor="middle" fill="#163e31">NATS node</text>
+    <rect x="218" y="288" width="58" height="23" rx="3" fill="#c6e5d8" stroke="#479b80"/>
+    <text x="247" y="303" font-size="9.5" font-weight="400" text-anchor="middle" fill="#163e31">NATS node</text>
+    <rect x="286" y="288" width="58" height="23" rx="3" fill="#c6e5d8" stroke="#479b80"/>
+    <text x="315" y="303" font-size="9.5" font-weight="400" text-anchor="middle" fill="#163e31">NATS node</text>
+    <path d="M15 321 L15 340" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="6" y="342" width="18" height="20" rx="3" fill="#e4f2ec" stroke="#479b80"/>
+    <path d="M45 321 L45 340" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="36" y="342" width="18" height="20" rx="3" fill="#e4f2ec" stroke="#479b80"/>
+    <path d="M75 321 L75 340" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="66" y="342" width="18" height="20" rx="3" fill="#e4f2ec" stroke="#479b80"/>
+    <path d="M105 321 L105 340" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="96" y="342" width="18" height="20" rx="3" fill="#e4f2ec" stroke="#479b80"/>
+    <path d="M135 321 L135 340" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="126" y="342" width="18" height="20" rx="3" fill="#e4f2ec" stroke="#479b80"/>
+    <path d="M165 321 L165 340" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="156" y="342" width="18" height="20" rx="3" fill="#e4f2ec" stroke="#479b80"/>
+    <path d="M195 321 L195 340" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="186" y="342" width="18" height="20" rx="3" fill="#e4f2ec" stroke="#479b80"/>
+    <path d="M225 321 L225 340" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="216" y="342" width="18" height="20" rx="3" fill="#e4f2ec" stroke="#479b80"/>
+    <path d="M255 321 L255 340" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="246" y="342" width="18" height="20" rx="3" fill="#e4f2ec" stroke="#479b80"/>
+    <path d="M285 321 L285 340" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="276" y="342" width="18" height="20" rx="3" fill="#e4f2ec" stroke="#479b80"/>
+    <path d="M315 321 L315 340" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="306" y="342" width="18" height="20" rx="3" fill="#e4f2ec" stroke="#479b80"/>
+    <path d="M345 321 L345 340" stroke="#8491a2" fill="none" marker-end="url(#arrow)"/>
+    <rect x="336" y="342" width="18" height="20" rx="3" fill="#e4f2ec" stroke="#479b80"/>
+    <text x="180" y="380" font-size="12" font-weight="500" text-anchor="middle" fill="#111827">Applications and users</text>
+    <rect x="8" y="389" width="10" height="10" rx="2" fill="#e6ebf7" stroke="#6488bf"/>
+    <text x="24" y="397" font-size="9.7" font-weight="400" text-anchor="start" fill="#111827">Data acquisition — scales with equipment</text>
+    <rect x="8" y="405" width="10" height="10" rx="2" fill="#eee7f7" stroke="#9472bd"/>
+    <text x="24" y="413" font-size="9.7" font-weight="400" text-anchor="start" fill="#111827">Event streaming and forwarding — scales with event throughput</text>
+    <rect x="8" y="421" width="10" height="10" rx="2" fill="#e4f2ec" stroke="#479b80"/>
+    <text x="24" y="429" font-size="9.7" font-weight="400" text-anchor="start" fill="#111827">Data distribution — scales with consumption</text>
+  </g>
+</svg>

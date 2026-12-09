@@ -82,45 +82,41 @@ A team can keep these definitions in version control and use OpenFactory's deplo
 
 This is how the asset model and event-driven architecture connect to the idea of Factories as Code.
 
-## Scaling producers and consumers independently
+## Independent scalability
 
-```{admonition} Independent scalability
+```{admonition} Scale where needed
 :class: note
 
-{fas}`network-wired` The same principle applies when the factory grows. Many devices and applications can produce data, while many other applications can consume data without connecting directly to each producer.
+{fas}`network-wired` Different parts of an OpenFactory system can be scaled according to their respective workloads.
 ```
 
-```{mermaid}
-flowchart TB
-    subgraph P[Data producers]
-        M[Machines]
-        S[Sensors]
-        A[Applications]
-    end
-    I[Distributed ingestion]
-    B[(Streaming backbone)]
-    R[Stream processing]
-    F[Data distribution and fan-out]
-    subgraph C[Data consumers]
-        H[Dashboards and HMIs]
-        N[Analytics]
-        K[Coordination applications]
-    end
-    M --> I
-    S --> I
-    A --> B
-    I --> B
-    B --> R
-    R --> B
-    B --> F
-    F --> H
-    F --> N
-    F --> K
+OpenFactory separates the acquisition, processing and distribution of asset events into distinct architectural layers. The following figure illustrates the independent scaling of the services along the data path from physical equipment to applications and users.
+
+```{figure} images/independent_scalability.svg
+:alt: Seven physical devices feed three gateways, which publish to a Kafka backbone with two partitions and two corresponding Asset Forwarders. Five NATS nodes distribute live events to twelve consumers. Blue denotes acquisition, purple denotes event streaming and forwarding, and green denotes distribution.
+:width: 540px
+:align: center
+
+Independent scalability of data acquisition, event streaming and data distribution.
 ```
 
-This is a conceptual view of the data path. Applications can be both producers and consumers. Connectors, streaming infrastructure, processing services and the serving layer can be scaled independently according to their workloads. The serving layer can distribute asset data to many consumers without requiring each of them to connect to the streaming backbone directly.
+Each layer addresses a different aspect of system growth:
 
-This architecture is deliberately designed for growth from the outset. A small installation and a large distributed deployment use the same asset and application abstractions, although their infrastructure requirements differ.
+| Growing demand | Scaling mechanism |
+| --- | --- |
+| More physical equipment or higher acquisition workload | Deploy additional gateway instances. |
+| Higher event throughput | Increase Kafka capacity and partitioning as required. |
+| More data processing | Increase stream-processing capacity. |
+| More events to forward | Deploy additional Asset Forwarders, in alignment with Kafka partitions. |
+| More applications, users or subscriptions | Increase NATS serving capacity through additional nodes or clusters. |
+
+The component counts in the figure are illustrative, not prescribed deployment ratios. Gateways publish to the Kafka asset stream and are not tied to individual partitions. Asset Forwarders scale in alignment with Kafka partitions; the number of gateways and the capacity of the NATS infrastructure are determined independently. Stream processing is not shown in the figure and can be scaled according to its own computational requirements.
+
+Applications can also be event producers and can publish directly to the streaming backbone without passing through a device gateway.
+
+Increasing the number of consumers of existing asset events does not require additional connections to the physical equipment. Similarly, integrating additional equipment does not necessarily require increasing the capacity of the data distribution layer. Each layer can therefore be dimensioned and scaled according to its own workload, subject to the capacity required to handle the resulting data flows.
+
+A small installation and a large distributed deployment use the same asset model, programming model and deployment mechanisms. What changes is the capacity and configuration of the underlying services.
 
 ## What makes this possible?
 

@@ -138,14 +138,20 @@ The objective is not to eliminate the engineering effort required to introduce n
 ```{admonition} Scalable by design
 :class: note
 
-{fas}`network-wired` OpenFactory was engineered from the outset to support industrial systems that grow in both the number of assets producing data and the number of applications and users consuming it.
+{fas}`network-wired` OpenFactory was engineered from the outset to support independent growth in data production, data processing and data consumption.
 ```
 
-Machines, sensors, controllers and software applications can produce events. Dashboards, analytical applications, control applications and other services can consume them independently. Data ingestion, stream processing and data distribution can be scaled independently as demand grows.
+A factory can grow in several different ways. More equipment may be integrated, more data may be generated, more sophisticated processing may be introduced, or more applications and users may consume the available information.
 
-For example, adding a hundred dashboards does not require a hundred new connections to each sensor. Adding new sensors does not require redesigning every application that uses their data.
+These different types of growth do not necessarily occur together.
 
-Whether you are working with a handful of assets in a laboratory or designing a system with thousands of assets, the fundamental concepts, deployment tools and programming model remain the same. Infrastructure capacity and configuration grow with the system rather than requiring a fundamentally different software architecture.
+OpenFactory separates data acquisition, event streaming, data processing and data distribution into independently scalable layers. Additional resources can therefore be allocated where demand increases, without unnecessarily scaling the other parts of the system.
+
+Whether working with a handful of assets in a laboratory or designing a distributed system with thousands of assets, the fundamental concepts, deployment tools and programming model remain the same.
+
+The architecture does not need to be redesigned as the factory grows. Its capacity can be adapted to the evolving requirements of the factory.
+
+For a closer look at the independent scaling mechanisms, see [How does OpenFactory work?](how_it_works.md).
 
 ## Is OpenFactory a SCADA system?
 

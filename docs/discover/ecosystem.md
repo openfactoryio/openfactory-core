@@ -13,7 +13,6 @@ The projects are maintained in the [OpenFactory GitHub organization](https://git
 | [OpenFactory Apps](https://github.com/openfactoryio/openfactory-apps) | A collection of applications for monitoring, visualization and other factory capabilities. | Manager, Application Developer |
 | [OpenFactory Virtual Assets](https://github.com/openfactoryio/openfactory-virtual-assets) | Simulated devices, such as temperature sensors, controllers and barcode readers, for testing and demonstrations. | Manager, Application Developer |
 | [OpenFactory SDK](https://github.com/openfactoryio/openfactory-sdk) | Tools and Dev Container features for developing and testing against a local OpenFactory environment. | Application Developer |
-| [OpenFactory Asset API](https://github.com/openfactoryio/openfactory-asset-api) | A serving-layer project providing interfaces for querying and streaming asset data. Check its repository for its current maturity. | Application Developer, Administrator |
 | [OpenFactory Demo](https://github.com/openfactoryio/openfactory-demo) | An example single-node factory and supporting infrastructure configuration. | All three roles |
 | [OpenFactory Test](https://github.com/openfactoryio/openfactory-test) | Integration and release-verification examples for the platform. | Platform contributors, Application Developer |
 

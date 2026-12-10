@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="470" viewBox="0 0 360 313.3333" role="img" aria-labelledby="title desc">
+  <title id="title">A common factory repository</title>
+  <desc id="desc">Three Managers maintain one authoritative repository of factory definitions. Deployment tools apply the definitions to the running OpenFactory system.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L6 3.5 L0 7 Z" fill="#8491a2"/></marker>
+  </defs>
+  <rect width="360" height="313.3333" rx="5" fill="#fff"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" text-anchor="middle" stroke-width="1">
+    <g fill="#e6ebf7" stroke="#6488bf">
+      <rect x="11" y="11" width="106" height="36" rx="4"/>
+      <rect x="127" y="11" width="106" height="36" rx="4"/>
+      <rect x="243" y="11" width="106" height="36" rx="4"/>
+    </g>
+    <g fill="#111827" font-size="11.5">
+      <text x="64" y="33">Manager A</text>
+      <text x="180" y="33">Manager B</text>
+      <text x="296" y="33">Manager C</text>
+    </g>
+    <path d="M64 47 V66 H296 V47 M180 47 V85" stroke="#8491a2" fill="none"/>
+    <rect x="31" y="85" width="298" height="140" rx="6" fill="#e6ebf7" stroke="#6488bf"/>
+    <text x="180" y="107" font-size="13.5" font-weight="600" fill="#111827">Factory repository</text>
+    <text x="180" y="123" font-size="10.5" fill="#334155">Single source of truth for factory definitions</text>
+    <g fill="#f8faff" stroke="#a5b9d9">
+      <rect x="44" y="137" width="132" height="22" rx="3"/>
+      <rect x="184" y="137" width="132" height="22" rx="3"/>
+      <rect x="44" y="164" width="132" height="22" rx="3"/>
+      <rect x="184" y="164" width="132" height="22" rx="3"/>
+      <rect x="44" y="191" width="132" height="22" rx="3"/>
+      <rect x="184" y="191" width="132" height="22" rx="3"/>
+    </g>
+    <g font-size="10.5" fill="#111827">
+      <text x="110" y="151.5">.ofaenv</text>
+      <text x="250" y="151.5">UNS schema</text>
+      <text x="110" y="178.5">Runtime definitions</text>
+      <text x="250" y="178.5">Connector definitions</text>
+      <text x="110" y="205.5">Device definitions</text>
+      <text x="250" y="205.5">Application definitions</text>
+    </g>
+    <path d="M180 225 V262" stroke="#8491a2" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+    <rect x="196" y="233" width="124" height="21" rx="3" fill="#eee7f7" stroke="#9472bd"/>
+    <text x="258" y="247" font-size="10.5" fill="#30213f">Deployment tools</text>
+    <rect x="31" y="263" width="298" height="38" rx="6" fill="#e4f2ec" stroke="#479b80"/>
+    <text x="180" y="286" font-size="12.5" font-weight="600" fill="#163e31">Running OpenFactory system</text>
+  </g>
+</svg>

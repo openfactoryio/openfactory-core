@@ -46,3 +46,4 @@ apply to the deployment and management of actual factories.
    :maxdepth: 1
 
    managing/framework
+   managing/factories_as_code

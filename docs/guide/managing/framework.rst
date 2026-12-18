@@ -5,10 +5,13 @@ Managing an OpenFactory system requires an understanding of the
 components that constitute the framework, their respective
 responsibilities and how they work together.
 
-This chapter introduces OpenFactory from an operational perspective.
-It explains what constitutes an OpenFactory system, how its components
-relate to the underlying infrastructure and which components need
-to be deployed and configured by the Manager.
+This chapter introduces OpenFactory from the Manager's perspective. It
+establishes the knowledge needed to identify the infrastructure and
+services required by a factory, understand their deployment
+dependencies and select a consistent OpenFactory release.
+
+These concepts provide the foundation for the configuration and
+deployment procedures introduced in the next chapter.
 
 .. toctree::
    :maxdepth: 1

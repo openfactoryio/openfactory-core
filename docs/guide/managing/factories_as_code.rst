@@ -4,14 +4,18 @@
 The preceding chapter introduced the OpenFactory framework and the
 components required to establish an operational OpenFactory system.
 
-This chapter introduces the practical approach to describing a factory
-through configuration files. It covers the preparation of the Manager's
-working environment, the configuration of OpenFactory, the definition of
-the Unified Namespace and the organization of the factory repository.
-The OpenFactory runtime is then established and verified on the
-infrastructure provided by the Administrator, before integrating devices
-and deploying factory-specific applications. The factory description is
-maintained through version control.
+This chapter puts these concepts into practice by progressively
+establishing an example factory following the Factories as Code
+approach.
+
+Starting with the infrastructure provided by the Administrator, the
+Manager prepares the working environment, configures OpenFactory,
+defines the Unified Namespace and organizes the factory repository.
+The OpenFactory runtime is then deployed and verified before equipment
+is integrated and factory-specific applications are deployed.
+
+The resulting factory description provides a version-controlled
+foundation for the continued operation and evolution of the factory.
 
 .. toctree::
    :maxdepth: 1

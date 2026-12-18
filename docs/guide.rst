@@ -10,4 +10,5 @@ examples, tutorials and technical references.
 
    guide/administering
    guide/managing
+   guide/devices
    guide/applications

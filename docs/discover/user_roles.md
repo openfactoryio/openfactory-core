@@ -22,6 +22,8 @@ An Administrator may be an IT or OT infrastructure specialist, a system administ
 
 **The result of the Administrator's work:** operational infrastructure ready to host an OpenFactory system.
 
+The [Administering OpenFactory](../guide/administering.rst) section of the User Guide describes this role in detail.
+
 ## OpenFactory Manager
 
 > {fas}`industry` *I define what runs in my factory.*

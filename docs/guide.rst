@@ -8,5 +8,6 @@ examples, tutorials and technical references.
 .. toctree::
    :maxdepth: 1
 
+   guide/administering
    guide/managing
    guide/applications

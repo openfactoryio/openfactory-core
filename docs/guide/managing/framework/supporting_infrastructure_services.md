@@ -54,7 +54,7 @@ Application routing and its configuration are described in {doc}`/guide/applicat
 
 OpenFactory components can expose operational metrics, for example the rate of processed events or the number of connected devices. Prometheus periodically collects these metrics from the corresponding endpoints.
 
-As described in {doc}`openfactory_runtime`, the OpenFactory Metrics Registry provides automatic discovery of registered metrics endpoints. Prometheus obtains the list of targets from the registry and collects metrics directly from the applications. Individual scrape targets do not need to be maintained manually for each deployment.
+As described in {doc}`openfactory_runtime`, OpenFactory supports automatic discovery of metrics endpoints using a mechanism appropriate to the deployment environment. Individual scrape targets do not need to be maintained manually for each deployment.
 
 ```{admonition} Operational metrics and asset data
 :class: note
@@ -62,9 +62,9 @@ As described in {doc}`openfactory_runtime`, the OpenFactory Metrics Registry pro
 {fas}`chart-line` A machine's temperature or production counter is asset data in OpenFactory. The rate of events processed by a gateway is an example of an operational metric. Prometheus supports observation of the operation of the system; it is not the OpenFactory asset event store.
 ```
 
-The Administrator provides and maintains Prometheus. The Manager deploys the Metrics Registry, coordinates its integration with Prometheus and defines the monitoring requirements of the factory. Prometheus must be able to reach the registry and the registered metrics endpoints.
+The Administrator provides and maintains Prometheus and establishes the authorized connectivity required for monitoring. The Manager defines the monitoring requirements of the factory and configures the factory-specific monitoring integration. Prometheus must be able to access the appropriate discovery mechanism and reach the metrics endpoints.
 
-Further information on the integration is available in {doc}`/api/monitoring/index`. Factory monitoring and troubleshooting are discussed later in the Manager guide.
+Further information on the registry-based discovery mechanism is available in {doc}`/api/monitoring/index`. Factory monitoring and troubleshooting are discussed later in the Manager guide.
 
 ## Supporting services in the SDK environment
 

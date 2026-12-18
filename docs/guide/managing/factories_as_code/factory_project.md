@@ -59,4 +59,6 @@ Throughout this chapter, we progressively establish an example factory with two 
 
 We prepare the OpenFactory runtime, integrate a machine on the first machining line and deploy an application that monitors the line. The other equipment and applications illustrated in the example show how the factory description can be extended.
 
+Unlike `/discover/hello_world`, this chapter is not a self-contained tutorial. The examples illustrate the procedures used to establish an actual factory. Infrastructure endpoints, equipment interfaces and factory-specific application configuration must be adapted to the intended deployment.
+
 Docker Swarm is used as the reference deployment environment throughout this guide. Where configuration or deployment procedures differ for standalone Docker, the corresponding alternatives are presented separately.

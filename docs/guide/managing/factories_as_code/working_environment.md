@@ -166,4 +166,4 @@ In an SDK environment, such as the Dev Container introduced in {doc}`/discover/h
 
 Although the SDK is not intended as the operational environment of a factory, the same `ofa` commands and configuration mechanisms are used in both environments. This allows the Manager to become familiar with the tools and experiment with factory configurations in a self-contained environment.
 
-The next section introduces the configuration that connects OpenFactory to the infrastructure of a particular factory.
+With the working environment prepared, the next step is to establish the virtual Docker network used by the factory's deployed components.

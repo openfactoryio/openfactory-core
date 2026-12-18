@@ -46,7 +46,9 @@ No additional OpenFactory runtime application is needed for the OPC UA connector
 ````{tab-item} Standalone Docker
 :sync: docker
 
-In OpenFactory v0.6.8, the OPC UA coordinator and gateway register their metrics endpoints during initialization. Although monitoring is not required for the core runtime, these applications require the Metrics Registry to be available when they start on standalone Docker.
+In OpenFactory v0.6.8, the OPC UA coordinator and gateway register their metrics endpoints during initialization. Due to a known issue ([#503](https://github.com/openfactoryio/openfactory-core/issues/503)), these applications cannot complete their initialization on standalone Docker without a deployed Metrics Registry.
+
+As a temporary workaround, deploy the Metrics Registry before starting these applications. This is not a general OpenFactory runtime dependency.
 
 Create `platform/infra/app_prometheus_metrics_registry.yml` if the registry has not already been deployed:
 

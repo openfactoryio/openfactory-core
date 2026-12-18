@@ -56,5 +56,5 @@ docker logs --tail 100 asset_forwarder
 The number of forwarder replicas must remain consistent with the partitioning of the asset stream. Deploying more forwarders than partitions leaves some consumers without a partition assignment. The use of operational metrics to guide scaling decisions is covered separately.
 
 ```{note}
-In standalone Docker, the forwarder may report a metrics registration failure if the optional Metrics Registry has not been deployed. In OpenFactory v0.6.8, this failure is caught without stopping event forwarding. Verify the Kafka partition assignment and NATS connectivity independently.
+In standalone Docker, the forwarder may report a metrics registration failure if the optional Metrics Registry has not been deployed (known issue [#503](https://github.com/openfactoryio/openfactory-core/issues/503)). In OpenFactory v0.6.8, this failure is caught without stopping event forwarding. Verify the Kafka partition assignment and NATS connectivity independently.
 ```

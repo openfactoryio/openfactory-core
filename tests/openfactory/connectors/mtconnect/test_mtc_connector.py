@@ -33,7 +33,6 @@ class TestMTConnectConnector(unittest.TestCase):
         self.device.uuid = "DEVICE-123"
         self.device.uns = {"meta": "data"}
         self.device.connector = connector_cfg
-        self.device.ksql_tables = ["device"]
 
         # Mock deployment strategy
         self.deployment_strategy = MagicMock()

@@ -3,12 +3,12 @@ OpenFactory Device Schemas
 
 This module defines Pydantic models and utility functions to parse and validate
 device configuration files in OpenFactory. Device definitions include connection
-details, UNS metadata, and ksql table mappings.
+details and UNS metadata.
 
 Key Components:
 ---------------
 - **Device**: Defines a single device including its UUID, connector,
-  UNS metadata, and supported Kafka ksqlDB tables.
+  and UNS metadata.
 - **DevicesConfig**: Validates a dictionary of device entries and ensures UUID uniqueness.
 - **get_devices_from_config_file**: Loads, validates, and enriches devices from a YAML file.
 
@@ -17,7 +17,6 @@ Features:
 - Supports UNS (Unified Namespace) enrichment through the `AttachUNSMixin`.
 - Restricts configuration fields with `extra="forbid"` to ensure strict schema conformance.
 - Includes validation logic to ensure all device UUIDs are unique.
-- Enforces allowed values for `ksql_tables`.
 
 YAML Example:
 -------------
@@ -31,7 +30,9 @@ YAML Example:
           workcenter: press
         connector:
           type: mtconnect
-          ip: 192.168.1.100
+          agent:
+            ip: 192.168.1.100
+            port: 5000
 
 Usage:
 ------
@@ -41,8 +42,8 @@ device configuration YAML file, with automatic UNS enrichment.
 This module is used by OpenFactory agents and deployment tools for runtime configuration.
 """
 
-from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field, field_validator, ConfigDict, ValidationError
+from typing import Any, Dict, Optional
+from pydantic import BaseModel, Field, ConfigDict, ValidationError
 from openfactory.config import load_yaml
 from openfactory.models.user_notifications import user_notify
 from openfactory.schemas.connectors.types import Connector
@@ -54,30 +55,8 @@ class Device(AttachUNSMixin, BaseModel):
     uuid: str = Field(..., description="Unique device identifier.")
     uns: Optional[Dict[str, Any]] = Field(None, description="Unified Namespace metadata.")
     connector: Connector = Field(..., description="Connector configuration for the device.")
-    ksql_tables: Optional[List[str]] = Field(None, description="List of Kafka ksqlDB tables.")
 
     model_config = ConfigDict(extra="forbid")
-
-    @field_validator('ksql_tables', mode='before', check_fields=False)
-    def validate_ksql_tables(cls, value: Optional[List[str]]) -> Optional[List[str]]:
-        """
-        Validates the ksql_tables field.
-
-        Args:
-            value (List[str]): List of ksql tables.
-
-        Returns:
-            List[str]: Validated list of ksql tables.
-
-        Raises:
-            ValueError: If the provided ksql tables contain invalid entries.
-        """
-        allowed_values = {'device', 'producer', 'agent'}
-        if value:
-            invalid = set(value) - allowed_values
-            if invalid:
-                raise ValueError(f"Invalid entries in ksql_tables: {invalid}")
-        return value
 
 
 class DevicesConfig(BaseModel):

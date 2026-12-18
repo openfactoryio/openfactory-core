@@ -28,7 +28,6 @@ class TestOPCUAConnector(unittest.TestCase):
         self.device = MagicMock(spec=Device)
         self.device.uuid = "DEVICE-123"
         self.device.uns = {"meta": "data"}
-        self.device.ksql_tables = ["device"]
 
         # Connector type
         connector_cfg = MagicMock()

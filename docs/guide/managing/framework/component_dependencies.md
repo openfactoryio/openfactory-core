@@ -25,11 +25,11 @@ The OpenFactory runtime is built on top of the provided infrastructure. The foll
 | Asset Router | Configured and reachable NATS cluster endpoints. |
 | Asset Forwarders | Kafka asset stream and the configured NATS infrastructure. |
 | Metrics Registry | OpenFactory streaming foundation and runtime configuration. |
-| Prometheus integration | A reachable Metrics Registry and registered metrics endpoints. |
+| Prometheus integration | Reachable metrics endpoints and the discovery mechanism appropriate to the deployment environment. |
 
 The Asset Router and Asset Forwarders must use a consistent description of the available NATS clusters. The router provides connection information; it does not forward asset events.
 
-Although Prometheus is provided by the Administrator, automatic discovery of OpenFactory metrics targets becomes functional only after the Metrics Registry has been deployed and Prometheus has been configured to use its discovery endpoint.
+Although Prometheus is provided by the Administrator, automatic discovery of OpenFactory metrics targets requires Prometheus to be configured for the deployment environment. In standalone Docker, this requires a reachable Metrics Registry. In Docker Swarm, Prometheus uses Swarm task discovery instead.
 
 ## Factory-specific dependencies
 
@@ -39,7 +39,7 @@ For a device using an OPC UA or SHDR connector, the corresponding coordinator an
 
 Applications have dependencies according to their individual purpose. An application displaying the temperature of a physical machine, for example, requires the corresponding asset to provide temperature data. An application representing a virtual machine may publish its own data and does not require a separate connector.
 
-An application exposing a web interface through OpenFactory requires the routing infrastructure to be available for browser access. An application using automatic metrics discovery requires an operational Metrics Registry for endpoint registration.
+An application exposing a web interface through OpenFactory requires the routing infrastructure to be available for browser access.
 
 ```{admonition} Dependencies and independent integration
 :class: note

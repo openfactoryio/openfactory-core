@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import patch, MagicMock, AsyncMock
+from unittest.mock import patch, MagicMock, AsyncMock, call
 import signal
 import os
 import json
@@ -520,10 +520,10 @@ class TestOpenFactoryAppAsync(unittest.IsolatedAsyncioTestCase):
 
         app.shutdown.assert_called_once()
 
-    def _create_metrics_app(self):
+    def _create_metrics_app(self, app_uuid="DEV-UUID"):
         """ Create a test app with a predictable asset UUID and mocked producer/logger. """
 
-        with patch.dict(os.environ, {"APP_UUID": "DEV-UUID", "SWARM_REPLICAS": "1"}):
+        with patch.dict(os.environ, {"APP_UUID": app_uuid, "SWARM_REPLICAS": "1"}):
             app = OpenFactoryApp(
                 ksqlClient=self.ksql_mock,
                 bootstrap_servers="mock_bootstrap",
@@ -585,6 +585,50 @@ class TestOpenFactoryAppAsync(unittest.IsolatedAsyncioTestCase):
             "Registering metrics for future discovery."
         )
         app.logger.warning.assert_not_called()
+
+    def test_register_prometheus_metrics_replicas_without_registry(self):
+        """ Each Docker replica registers its own endpoint even without a Metrics Registry. """
+
+        self.ksql_mock.query.return_value = []
+        producer = MagicMock()
+
+        with patch.dict(os.environ, {"DEPLOYMENT_PLATFORM": "docker"}):
+            for replica_uuid in ("DEV-UUID-1", "DEV-UUID-2"):
+                app = self._create_metrics_app(app_uuid=replica_uuid)
+                app.producer = producer
+                app.register_prometheus_metrics(metrics_port=4000, metrics_path="/prometheus")
+                app.logger.warning.assert_not_called()
+
+        query = "select ASSET_UUID from ASSETS_TYPE where TYPE='Prometheus.Registry';"
+        self.assertEqual(self.ksql_mock.query.call_args_list, [call(query), call(query)])
+        self.assertEqual(
+            self.ksql_mock.get_kafka_topic.call_args_list,
+            [call("METRICS_TARGETS_SOURCE"), call("METRICS_TARGETS_SOURCE")]
+        )
+        self.assertEqual(
+            producer.produce.call_args_list,
+            [
+                call(
+                    topic="metrics-topic",
+                    key="DEV-UUID-1",
+                    value=json.dumps({
+                        "HOST": "dev-uuid-1",
+                        "PORT": "4000",
+                        "PATH": "/prometheus"
+                    })
+                ),
+                call(
+                    topic="metrics-topic",
+                    key="DEV-UUID-2",
+                    value=json.dumps({
+                        "HOST": "dev-uuid-2",
+                        "PORT": "4000",
+                        "PATH": "/prometheus"
+                    })
+                )
+            ]
+        )
+        self.assertEqual(producer.flush.call_count, 2)
 
     @patch("openfactory.apps.ofaapp.discover_prometheus_registry")
     def test_register_prometheus_metrics_discovery_failure(self, mock_discover_registry):

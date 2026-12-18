@@ -6,6 +6,7 @@ import json
 from datetime import datetime
 from openfactory import __version__
 from openfactory.exceptions import OFAException
+from openfactory.kafka.ksql import KSQLDBClientException
 from openfactory.apps import OpenFactoryApp
 from openfactory.assets import AssetAttribute
 from openfactory.filelayer.backend import FileBackend
@@ -519,25 +520,25 @@ class TestOpenFactoryAppAsync(unittest.IsolatedAsyncioTestCase):
 
         app.shutdown.assert_called_once()
 
-    @patch("openfactory.apps.ofaapp.discover_prometheus_registry")
-    def test_register_prometheus_metrics_success(self, mock_discover_registry):
-        """ Metrics registry is discovered and target registration message is sent. """
+    def _create_metrics_app(self):
+        """ Create a test app with a predictable asset UUID and mocked producer/logger. """
 
-        mock_discover_registry.return_value = "PROM-UUID"
-        self.ksql_mock.get_kafka_topic.return_value = "metrics-topic"
+        with patch.dict(os.environ, {"APP_UUID": "DEV-UUID", "SWARM_REPLICAS": "1"}):
+            app = OpenFactoryApp(
+                ksqlClient=self.ksql_mock,
+                bootstrap_servers="mock_bootstrap",
+                asset_router_url="mocked_asset_url",
+                test_mode=True
+            )
 
-        app = OpenFactoryApp(
-            ksqlClient=self.ksql_mock,
-            bootstrap_servers="mock_bootstrap",
-            asset_router_url="mocked_asset_url",
-            test_mode=True
-        )
         app.producer = MagicMock()
+        app.logger = MagicMock()
+        self.ksql_mock.get_kafka_topic.return_value = "metrics-topic"
+        return app
 
-        with patch.dict(os.environ, {"DEPLOYMENT_PLATFORM": "docker"}):
-            app.register_prometheus_metrics(metrics_port=8000, metrics_path="/metrics")
+    def _assert_metrics_registered(self, app):
+        """ Verify the metrics registration key, endpoint and Kafka publication. """
 
-        mock_discover_registry.assert_called_once_with(self.ksql_mock)
         self.ksql_mock.get_kafka_topic.assert_called_once_with("METRICS_TARGETS_SOURCE")
         app.producer.produce.assert_called_once_with(
             topic="metrics-topic",
@@ -551,16 +552,105 @@ class TestOpenFactoryAppAsync(unittest.IsolatedAsyncioTestCase):
         app.producer.flush.assert_called_once()
 
     @patch("openfactory.apps.ofaapp.discover_prometheus_registry")
+    def test_register_prometheus_metrics_success(self, mock_discover_registry):
+        """ Metrics registry is discovered and target registration message is sent. """
+
+        mock_discover_registry.return_value = "PROM-UUID"
+        app = self._create_metrics_app()
+
+        with patch.dict(os.environ, {"DEPLOYMENT_PLATFORM": "docker"}):
+            app.register_prometheus_metrics(metrics_port=8000, metrics_path="/metrics")
+
+        mock_discover_registry.assert_called_once_with(self.ksql_mock)
+        self._assert_metrics_registered(app)
+        app.logger.info.assert_called_once_with(
+            "Registering metrics for OpenFactory Prometheus Metrics Registry PROM-UUID"
+        )
+        app.logger.warning.assert_not_called()
+
+    @patch("openfactory.apps.ofaapp.discover_prometheus_registry")
+    def test_register_prometheus_metrics_no_registry(self, mock_discover_registry):
+        """ Metrics registration succeeds even when no registry is deployed. """
+
+        mock_discover_registry.return_value = None
+        app = self._create_metrics_app()
+
+        with patch.dict(os.environ, {"DEPLOYMENT_PLATFORM": "docker"}):
+            app.register_prometheus_metrics(metrics_port=8000, metrics_path="/metrics")
+
+        mock_discover_registry.assert_called_once_with(self.ksql_mock)
+        self._assert_metrics_registered(app)
+        app.logger.info.assert_called_once_with(
+            "No Prometheus Metrics Registry deployed. "
+            "Registering metrics for future discovery."
+        )
+        app.logger.warning.assert_not_called()
+
+    @patch("openfactory.apps.ofaapp.discover_prometheus_registry")
+    def test_register_prometheus_metrics_discovery_failure(self, mock_discover_registry):
+        """ A registry discovery failure is logged without preventing registration. """
+
+        failure = KSQLDBClientException("Query failed")
+        mock_discover_registry.side_effect = failure
+        app = self._create_metrics_app()
+
+        with patch.dict(os.environ, {"DEPLOYMENT_PLATFORM": "docker"}):
+            app.register_prometheus_metrics(metrics_port=8000, metrics_path="/metrics")
+
+        mock_discover_registry.assert_called_once_with(self.ksql_mock)
+        self._assert_metrics_registered(app)
+        app.logger.warning.assert_called_once_with(
+            "Could not discover Prometheus Metrics Registry: %s. "
+            "Continuing with metrics registration.",
+            failure
+        )
+        app.logger.info.assert_not_called()
+
+    @patch("openfactory.apps.ofaapp.discover_prometheus_registry")
+    def test_register_prometheus_metrics_topic_lookup_failure(self, mock_discover_registry):
+        """ A Kafka topic lookup failure must not be swallowed as a discovery failure. """
+
+        mock_discover_registry.return_value = None
+        app = self._create_metrics_app()
+        failure = KSQLDBClientException("Topic lookup failed")
+        self.ksql_mock.get_kafka_topic.side_effect = failure
+
+        with patch.dict(os.environ, {"DEPLOYMENT_PLATFORM": "docker"}):
+            with self.assertRaises(KSQLDBClientException) as ctx:
+                app.register_prometheus_metrics(metrics_port=8000, metrics_path="/metrics")
+
+        self.assertIs(ctx.exception, failure)
+        mock_discover_registry.assert_called_once_with(self.ksql_mock)
+        self.ksql_mock.get_kafka_topic.assert_called_once_with("METRICS_TARGETS_SOURCE")
+        app.producer.produce.assert_not_called()
+        app.producer.flush.assert_not_called()
+        app.logger.warning.assert_not_called()
+
+    @patch("openfactory.apps.ofaapp.discover_prometheus_registry")
+    def test_register_prometheus_metrics_produce_failure(self, mock_discover_registry):
+        """ A Kafka publication failure must propagate to the caller. """
+
+        mock_discover_registry.return_value = None
+        app = self._create_metrics_app()
+        failure = RuntimeError("Kafka publication failed")
+        app.producer.produce.side_effect = failure
+
+        with patch.dict(os.environ, {"DEPLOYMENT_PLATFORM": "docker"}):
+            with self.assertRaises(RuntimeError) as ctx:
+                app.register_prometheus_metrics(metrics_port=8000, metrics_path="/metrics")
+
+        self.assertIs(ctx.exception, failure)
+        mock_discover_registry.assert_called_once_with(self.ksql_mock)
+        self.ksql_mock.get_kafka_topic.assert_called_once_with("METRICS_TARGETS_SOURCE")
+        app.producer.produce.assert_called_once()
+        app.producer.flush.assert_not_called()
+        app.logger.warning.assert_not_called()
+
+    @patch("openfactory.apps.ofaapp.discover_prometheus_registry")
     def test_register_prometheus_metrics_skipped_for_swarm(self, mock_discover_registry):
         """ Metrics target registration is skipped for Docker Swarm deployments. """
 
-        app = OpenFactoryApp(
-            ksqlClient=self.ksql_mock,
-            bootstrap_servers="mock_bootstrap",
-            asset_router_url="mocked_asset_url",
-            test_mode=True
-        )
-        app.producer = MagicMock()
+        app = self._create_metrics_app()
 
         with patch.dict(os.environ, {"DEPLOYMENT_PLATFORM": "swarm"}):
             app.register_prometheus_metrics(metrics_port=8000, metrics_path="/metrics")
@@ -569,3 +659,5 @@ class TestOpenFactoryAppAsync(unittest.IsolatedAsyncioTestCase):
         self.ksql_mock.get_kafka_topic.assert_not_called()
         app.producer.produce.assert_not_called()
         app.producer.flush.assert_not_called()
+        app.logger.info.assert_not_called()
+        app.logger.warning.assert_not_called()

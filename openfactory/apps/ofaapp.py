@@ -348,10 +348,11 @@ class OpenFactoryApp(Asset, metaclass=OpenFactoryAppMeta):
 
     def register_prometheus_metrics(self, metrics_port: int, metrics_path: str = '/metrics') -> None:
         """
-        Register Prometheus metrics with the OpenFactory Prometheus metrics registry.
+        Register a Prometheus metrics endpoint in Kafka.
 
         Metrics are registered only for Docker deployments. In Docker Swarm,
         Prometheus discovers application tasks directly through Swarm service discovery.
+        Metrics Registry discovery is informational and is not required for registration.
 
         Args:
             metrics_port (int): Port on which metrics is published.
@@ -360,8 +361,25 @@ class OpenFactoryApp(Asset, metaclass=OpenFactoryAppMeta):
         if os.getenv("DEPLOYMENT_PLATFORM") != "docker":
             return
 
-        registry_uuid = discover_prometheus_registry(self.ksql)
-        self.logger.info(f"Registering metrics with OpenFactory Prometheus metrics registry {registry_uuid}")
+        try:
+            registry_uuid = discover_prometheus_registry(self.ksql)
+        except Exception as exc:
+            self.logger.warning(
+                "Could not discover Prometheus Metrics Registry: %s. "
+                "Continuing with metrics registration.",
+                exc
+            )
+        else:
+            if registry_uuid is None:
+                self.logger.info(
+                    "No Prometheus Metrics Registry deployed. "
+                    "Registering metrics for future discovery."
+                )
+            else:
+                self.logger.info(
+                    f"Registering metrics for OpenFactory Prometheus Metrics Registry {registry_uuid}"
+                )
+
         topic = self.ksql.get_kafka_topic('METRICS_TARGETS_SOURCE')
         self.producer.produce(
             topic=topic,

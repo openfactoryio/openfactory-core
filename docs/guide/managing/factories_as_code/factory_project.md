@@ -55,6 +55,8 @@ This approach supports reproducible deployments, documentation of changes and co
 
 ## Starting a factory project
 
-The following sections describe how to prepare the working environment, configure OpenFactory, organize the factory project and deploy the OpenFactory runtime.
+Throughout this chapter, we progressively establish an example factory with two production areas, machining and assembly.
+
+We prepare the OpenFactory runtime, integrate a machine on the first machining line and deploy an application that monitors the line. The other equipment and applications illustrated in the example show how the factory description can be extended.
 
 Docker Swarm is used as the reference deployment environment throughout this guide. Where configuration or deployment procedures differ for standalone Docker, the corresponding alternatives are presented separately.

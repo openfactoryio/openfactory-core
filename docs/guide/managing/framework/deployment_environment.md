@@ -15,7 +15,7 @@ The following table summarizes the infrastructure services used by OpenFactory a
 | ksqlDB | Operational stream processing engine | Deploy the OpenFactory stream processing topology. |
 | NATS | Messaging infrastructure for the fan-out layer | Configure the OpenFactory components that distribute and serve asset data. |
 | Traefik | HTTP reverse proxy and associated network and DNS configuration | Define the exposure of OpenFactory applications. |
-| Prometheus | Metrics collection infrastructure | Deploy the OpenFactory Metrics Registry and configure factory-specific monitoring. |
+| Prometheus | Metrics collection infrastructure | Configure factory-specific monitoring and deploy the Metrics Registry where required. |
 | Networking | Underlying network infrastructure and connectivity | Create and configure the virtual Docker networks required by the factory. |
 | Storage | Storage services, where required | Configure persistent storage for applications. |
 

@@ -35,7 +35,7 @@ my-factory-project/
 
 The project root is the working directory established in {doc}`configuring_openfactory`. It contains the OpenFactory configuration and project documentation. The `platform/` directory contains the definitions and other files needed to establish and manage the platform, while `my-factory/` contains the UNS schema and the definitions of factory-specific devices and applications. The `my-factory/` directory takes its name from the fixed `factory` value in the UNS schema.
 
-The example extends the factory described in the previous section with additional equipment. The definitions shown are illustrative; their contents and deployment prerequisites are introduced in the following sections and chapters.
+The tree illustrates how the repository may evolve as the factory is described. It is not necessary to create all these files at this stage. The initial project structure is prepared below, and deployment definitions are added progressively in the following sections.
 
 | File or directory | Purpose |
 | --- | --- |

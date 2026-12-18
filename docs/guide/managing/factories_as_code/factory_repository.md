@@ -43,7 +43,7 @@ The example extends the factory described in the previous section with additiona
 | `.gitignore` | Identifies local files that should not be tracked by Git. |
 | `.ofaenv` | Contains the factory-specific OpenFactory configuration introduced in {doc}`configuring_openfactory`. |
 | `platform/` | Groups files related to the deployment and management of the platform. |
-| `platform/infra/` | Contains the deployment definitions of OpenFactory runtime components. |
+| `platform/infra/` | Contains OpenFactory runtime configuration and deployment definitions, regardless of their deployment mechanism. |
 | `my-factory/` | Contains the UNS schema and the device and application definitions organized according to the UNS hierarchy. |
 | `my-factory/uns.yml` | Defines the Unified Namespace schema of the factory. |
 | `my-factory/app_quality-overview.yml` | Defines an application operating at the factory level. |
@@ -61,13 +61,16 @@ This is an example organization, not a directory structure imposed by OpenFactor
 
 ## Organizing the platform definitions
 
-The `platform/infra/` directory contains the definitions used to deploy the OpenFactory runtime, including the Asset Router, Asset Forwarders and Metrics Registry. These components support the factory as a whole rather than a particular production area or line. Their deployment definitions are introduced in the next section.
+The `platform/infra/` directory contains the configuration and deployment definitions used to establish the OpenFactory runtime, including the Kafka topic configuration, the Asset Router and the Asset Forwarders. These components support the factory as a whole rather than a particular production area or line. Their configuration and deployment procedures are introduced in the next section.
+
+Additional components, such as the Metrics Registry, can be added when required.
 
 Depending on the infrastructure and management needs of a particular factory, the `platform/` directory may also contain other directories. For example:
 
 | Optional directory | Example contents |
 | --- | --- |
-| `platform/docker/` | Docker Compose files, Docker Swarm stack definitions and associated configuration files for services managed directly through Docker, for example Prometheus. |
+| `platform/connectors/` | Deployment definitions of shared connector services, such as OPC UA coordinators and gateways. |
+| `platform/docker/` | Deployment definitions and configuration files for supporting infrastructure services managed directly through Docker, such as Prometheus. |
 | `platform/scripts/` | Scripts maintained by the management team to facilitate recurring platform deployment, infrastructure checks or maintenance operations. |
 
 These directories are neither required by OpenFactory nor needed at this stage of the example. Create them only when there are corresponding files to maintain.

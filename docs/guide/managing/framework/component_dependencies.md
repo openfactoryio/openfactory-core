@@ -12,7 +12,7 @@ Before deploying OpenFactory components, the Manager prepares the working enviro
 
 The factory's Unified Namespace schema must also be defined and made available to the deployment tools before deploying devices and OpenFactory applications. This includes runtime components deployed as OpenFactory applications, such as the Metrics Registry and Asset Forwarder.
 
-The configuration and preparation of the working environment are covered in Chapter 2, Factories as Code. The Unified Namespace is explained in Chapter 3.
+The configuration and preparation of the working environment are covered in Chapter 2, Factories as Code. The Unified Namespace is introduced in {doc}`../factories_as_code/unified_namespace`.
 
 ## Runtime dependencies
 

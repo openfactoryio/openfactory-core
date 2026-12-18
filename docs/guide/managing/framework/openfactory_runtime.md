@@ -140,6 +140,4 @@ In {doc}`/discover/hello_world`, the SDK's `spinup` command created the required
 
 These components made it possible to deploy and inspect the virtual production machine without configuring the runtime individually.
 
-In an actual factory, the Manager performs these OpenFactory deployment and configuration tasks on the infrastructure provided by the Administrator. The deployment definitions are maintained as part of the factory description.
-
 The following section introduces the supporting infrastructure services used by the OpenFactory runtime and explains their role in an operational deployment.

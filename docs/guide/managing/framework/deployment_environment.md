@@ -106,7 +106,7 @@ A Docker Swarm manager node is a technical role within the Swarm cluster. It sho
 
 ## Learning with the OpenFactory SDK
 
-The [OpenFactory SDK](https://github.com/openfactoryio/openfactory-sdk) provides a self-contained development environment in which OpenFactory concepts and configurations can be explored without dedicated infrastructure.
+The [OpenFactory SDK](https://github.com/openfactoryio/openfactory-sdk) provides a self-contained development environment primarily intended for Application Developers. For Managers, it also provides a sandbox in which OpenFactory concepts, configurations and deployment procedures can be explored without dedicated factory infrastructure.
 
 In {doc}`/discover/hello_world`, the SDK provided both the local infrastructure and the initial OpenFactory runtime services. The `spinup` command combined infrastructure startup and OpenFactory deployment for convenience. The working environment and deployment infrastructure were both provided locally by the SDK, so a remote connection to a cluster node was not required.
 

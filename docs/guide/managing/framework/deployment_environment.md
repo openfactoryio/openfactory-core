@@ -16,7 +16,7 @@ The following table summarizes the infrastructure services used by OpenFactory a
 | NATS | Messaging infrastructure for the fan-out layer | Configure the OpenFactory components that distribute and serve asset data. |
 | Traefik | HTTP reverse proxy and associated network and DNS configuration | Define the exposure of OpenFactory applications. |
 | Prometheus | Metrics collection infrastructure | Deploy the OpenFactory Metrics Registry and configure factory-specific monitoring. |
-| Networking | Networks and connectivity between services and equipment | Select the networks used by the deployed components. |
+| Networking | Underlying network infrastructure and connectivity | Create and configure the virtual Docker networks required by the factory. |
 | Storage | Storage services, where required | Configure persistent storage for applications. |
 
 The supporting infrastructure services required depend on the capabilities of the factory. Their use by OpenFactory is described in the following sections.
@@ -36,7 +36,7 @@ In addition to operational infrastructure, the Administrator provides the inform
 | Information | Purpose |
 | --- | --- |
 | Designated Swarm manager node and authorized SSH access | Connect to the working environment from which OpenFactory services are deployed and managed. |
-| Available Docker networks | Connect services to the appropriate networks. |
+| Network requirements and constraints | Create the virtual Docker networks and establish the required connectivity in accordance with the provided infrastructure. |
 | Kafka broker addresses | Access the streaming backbone. |
 | ksqlDB endpoint | Deploy and access the stream processing topology. |
 | NATS endpoints | Configure the asset fan-out layer. |

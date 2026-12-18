@@ -18,14 +18,14 @@ The configuration and preparation of the working environment are covered in Chap
 
 The OpenFactory runtime is built on top of the provided infrastructure. The following table summarizes the principal dependencies of its components.
 
-| Component | Principal dependencies |
-| --- | --- |
-| Kafka topic definitions | Operational Kafka cluster. |
-| ksqlDB processing topology | Operational ksqlDB engine and the required Kafka topics. |
-| Asset Router | Configured and reachable NATS cluster endpoints. |
-| Asset Forwarders | Kafka asset stream and the configured NATS infrastructure. |
-| Metrics Registry | OpenFactory streaming foundation and runtime configuration. |
-| Prometheus integration | Reachable metrics endpoints and the discovery mechanism appropriate to the deployment environment. |
+| Component | Principal dependencies | Capability |
+| --- | --- | --- |
+| Kafka topic definitions | Operational Kafka cluster. | Streaming foundation |
+| ksqlDB processing topology | Operational ksqlDB engine and the required Kafka topics. | Streaming foundation |
+| Asset Router | NATS cluster configuration. | Asset fan-out |
+| Asset Forwarders | OpenFactory runtime configuration, Kafka, ksqlDB and NATS infrastructure. | Asset fan-out |
+| Metrics Registry | OpenFactory streaming foundation and runtime configuration. | Monitoring on standalone Docker |
+| Prometheus integration | Reachable metrics endpoints and the discovery mechanism appropriate to the deployment environment. | Monitoring |
 
 The Asset Router and Asset Forwarders must use a consistent description of the available NATS clusters. The router provides connection information; it does not forward asset events.
 
@@ -34,6 +34,8 @@ Although Prometheus is provided by the Administrator, automatic discovery of Ope
 ## Factory-specific dependencies
 
 Once the runtime capabilities required by the factory are available, equipment and applications can be integrated.
+
+Monitoring infrastructure is not a general prerequisite for integrating equipment or deploying applications. Individual OpenFactory versions may, however, introduce specific deployment prerequisites, as illustrated by the standalone Docker connector deployment in {doc}`../factories_as_code/integrating_devices`.
 
 For a device using an OPC UA or SHDR connector, the corresponding coordinator and gateways must be operational before device integration. If the device requires an adapter, the adapter must also be available to provide the expected communication interface.
 

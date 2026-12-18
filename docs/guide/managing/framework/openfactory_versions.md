@@ -75,7 +75,7 @@ Before applying an upgrade to an operational factory:
 
 An SDK environment matching the target OpenFactory release can be useful for initial compatibility tests. Testing on representative infrastructure is also important when the upgrade affects distributed deployment, persistent data or production operating conditions.
 
-Version management and factory upgrades are discussed further in Chapter 7, Managing a factory.
+Version management and factory upgrade procedures are discussed further in the operational management part of this guide.
 
 ## From understanding to deployment
 

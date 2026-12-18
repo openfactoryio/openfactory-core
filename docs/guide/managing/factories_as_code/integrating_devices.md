@@ -66,7 +66,13 @@ ofa apps up platform/infra/app_prometheus_metrics_registry.yml
 ofa apps ls
 ```
 
-Verify its asset type using `ofa asset ls`: the registry should be listed as `Prometheus.Registry` with availability `AVAILABLE`. The registry can be used for this prerequisite without configuring Prometheus. Monitoring integration and scaling are covered later in the guide.
+Inspect the registry as an OpenFactory asset:
+
+```bash
+ofa asset inspect PROMETHEUS-METRICS-REGISTRY
+```
+
+Verify that its `avail` attribute indicates `AVAILABLE`. The registry can be used for this prerequisite without configuring Prometheus. Monitoring integration and scaling are covered later in the guide.
 ````
 
 `````
@@ -104,13 +110,14 @@ From the root of the factory project, deploy the connector:
 ofa apps up platform/connectors/app_opcua_connector.yml
 ```
 
-Check its availability:
+Inspect the coordinator and gateway:
 
 ```bash
-ofa asset ls
+ofa asset inspect OPCUA-COORDINATOR
+ofa asset inspect OPCUA-GATEWAY-1
 ```
 
-Verify that `OPCUA-COORDINATOR` and `OPCUA-GATEWAY-1` are available and that their asset types are `OPCUA.Coordinator` and `OPCUA.Gateway`, respectively. Check the coordinator logs for registration of the gateway before integrating a device. If initialization is still in progress, repeat the checks before proceeding.
+Verify that the `avail` attribute of both applications indicates `AVAILABLE`. Check the coordinator logs for registration of the gateway before integrating a device. If initialization is still in progress, repeat the checks before proceeding.
 
 The example uses the same deployment definition for Docker Swarm and standalone Docker. The deployment tool selects the appropriate mechanism according to the OpenFactory configuration.
 

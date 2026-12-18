@@ -11,14 +11,13 @@ Before integrating equipment, verify the individual components and their interac
 | OpenFactory runtime application | `ofa apps ls` reports the Asset Forwarder as `AVAILABLE`. |
 | Asset Forwarder | Logs confirm partition assignment and do not indicate persistent Kafka or NATS communication errors. |
 
-Inspect the registered OpenFactory assets:
+Inspect the registered Asset Forwarder:
 
 ```bash
-ofa asset ls
 ofa asset inspect ASSET_FORWARDER
 ```
 
-These commands also exercise the queryable asset state. The Asset Router is deployed as a Docker service, not as an OpenFactory application, and is verified separately.
+Verify that the `avail` attribute indicates `AVAILABLE`. This command also exercises the queryable asset state. The Asset Router is deployed as a Docker service, not as an OpenFactory application, and is verified separately.
 
 The individual checks establish the prerequisites for integrating equipment. They are not a substitute for end-to-end verification of asset events once an actual device or application is deployed.
 

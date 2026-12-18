@@ -3,16 +3,19 @@ import openfactory.config as config
 from openfactory.kafka.ksql import KSQLDBClient
 from openfactory.kafka import AssetProducer
 from openfactory.schemas.apps import OpenFactoryAppSchema
-from openfactory.exceptions import OFAException
 
 
-def discover_prometheus_registry(ksqlClient: KSQLDBClient):
-    """ Discover deployed Prometheus registry """
+def discover_prometheus_registry(ksqlClient: KSQLDBClient) -> str | None:
+    """
+    Discover the deployed Prometheus Metrics Registry.
+
+    Returns:
+        str | None: Asset UUID of the registry, or None if no registry
+        is deployed.
+    """
     query = "select ASSET_UUID from ASSETS_TYPE where TYPE='Prometheus.Registry';"
     registry = ksqlClient.query(query)
-    if not registry:
-        raise OFAException("No Prometheus Registry deployed")
-    return registry[0]['ASSET_UUID']
+    return registry[0]['ASSET_UUID'] if registry else None
 
 
 def register_prometheus_target(app: OpenFactoryAppSchema,

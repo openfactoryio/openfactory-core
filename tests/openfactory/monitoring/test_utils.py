@@ -2,7 +2,7 @@ import json
 from unittest import TestCase
 from unittest.mock import call, patch, MagicMock
 from openfactory.monitoring.utils import discover_prometheus_registry, register_prometheus_target, deregister_prometheus_target
-from openfactory.exceptions import OFAException
+from openfactory.kafka.ksql import KSQLDBClientException
 
 
 class TestUtils(TestCase):
@@ -24,18 +24,26 @@ class TestUtils(TestCase):
         )
 
     def test_discover_prometheus_registry_not_found(self):
-        """ Should raise OFAException when no registry exists. """
+        """ Should return None when no registry exists. """
 
         ksql = MagicMock()
         ksql.query.return_value = []
 
-        with self.assertRaises(OFAException) as ctx:
-            discover_prometheus_registry(ksql)
+        result = discover_prometheus_registry(ksql)
 
-        self.assertEqual(
-            str(ctx.exception),
-            "No Prometheus Registry deployed"
+        self.assertIsNone(result)
+        ksql.query.assert_called_once_with(
+            "select ASSET_UUID from ASSETS_TYPE where TYPE='Prometheus.Registry';"
         )
+
+    def test_discover_prometheus_registry_query_failure(self):
+        """ Should propagate ksqlDB query failures. """
+
+        ksql = MagicMock()
+        ksql.query.side_effect = KSQLDBClientException("Query failed")
+
+        with self.assertRaises(KSQLDBClientException):
+            discover_prometheus_registry(ksql)
 
     @patch("openfactory.monitoring.utils.AssetProducer")
     def test_register_prometheus_target(self, MockAssetProducer):

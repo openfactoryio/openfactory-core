@@ -1,6 +1,6 @@
 # 1.5. Supporting infrastructure services
 
-In addition to Docker, Kafka and ksqlDB, OpenFactory relies on external infrastructure services to distribute live asset events, provide access to applications and monitor the deployed system.
+In addition to Docker, Kafka and ksqlDB, OpenFactory uses NATS to distribute live asset events. Other infrastructure services provide additional capabilities, such as application exposure through Traefik and operational monitoring through Prometheus.
 
 These services are not OpenFactory components. They provide generic capabilities that are used by OpenFactory. The Administrator provides and maintains the services, while the Manager configures how the factory uses them.
 

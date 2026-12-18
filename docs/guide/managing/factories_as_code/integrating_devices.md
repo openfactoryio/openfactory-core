@@ -165,7 +165,7 @@ The UNS identifier of this machine is `my-factory/machining/line-1/machine-01`, 
 
 The OPC UA server address and node identifier are illustrative. Replace them with values corresponding to the actual equipment. In this example, the gateway acquires a single variable, represented by the OpenFactory attribute `status`.
 
-This short example illustrates only a small subset of the available configuration entries. For complete schema details, consult {doc}`/api/schemas/devices` and {doc}`/api/schemas/connectors`, including {doc}`/api/schemas/connectors.opcua` for the communication protocol used here. The connector configuration must correspond to the actual equipment interface and its access requirements.
+This short example illustrates only a small subset of the available configuration entries. For the configuration reference, consult {doc}`/guide/devices/definition` and {doc}`/guide/devices/opcua`. The connector configuration must correspond to the actual equipment interface and its access requirements.
 
 ## Integrating the device
 
@@ -209,7 +209,7 @@ If the device is unavailable or the expected attribute is missing, check the coo
 
 The general approach remains the same for other supported communication interfaces: prepare the required integration mechanism, describe the equipment and verify its integration. The contents of the `connector` block and the supporting components depend on the selected protocol.
 
-For example, the SHDR connector also uses a coordinator and gateways. MTConnect uses a different integration mechanism. Consult the corresponding [connector deployment documentation](https://github.com/openfactoryio/openfactory-connectors/tree/v0.6.8/src/connectors) and {doc}`/api/schemas/connectors` when preparing definitions for other equipment. Detailed equipment integration procedures are addressed later in the guide.
+For example, the SHDR connector also uses a coordinator and gateways. MTConnect uses a different integration mechanism. Consult {doc}`/guide/devices/shdr` and {doc}`/guide/devices/mtconnect` when preparing definitions for other equipment, and the corresponding [connector deployment documentation](https://github.com/openfactoryio/openfactory-connectors/tree/v0.6.8/src/connectors) for the supporting connector services. Detailed equipment integration procedures are addressed later in the guide.
 
 The connector and device definitions are now part of the common factory description. Changes to these definitions must be applied through deployment operations rather than simply modifying the repository.
 

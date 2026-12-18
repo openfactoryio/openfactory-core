@@ -89,7 +89,7 @@ The fixed `factory` value is supplied by the schema. OpenFactory generates the f
 my-factory/machining/line-1/machine-01
 ```
 
-The `uns` block is part of the device or application definition. The excerpt above illustrates only the entries relevant to the namespace; complete deployment definitions are introduced in the following chapters.
+The `uns` block is part of the device or application definition. The excerpt above illustrates only the entries relevant to the namespace. Complete deployment definition examples are introduced in {doc}`integrating_devices` and {doc}`deploying_applications`.
 
 When `asset` is not specified, OpenFactory uses the asset's UUID as the value of this level.
 

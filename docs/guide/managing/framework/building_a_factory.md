@@ -23,7 +23,7 @@ Integrating a device requires information about its communication interface and 
 
 The device definition is part of the factory description. Deploying a device in OpenFactory means establishing its integration into the system, not installing or starting the physical equipment itself.
 
-The asset representation of a device makes its information available independently of its communication protocol. The asset model and Unified Namespace are discussed in Chapters 3 and 4.
+The asset representation of a device makes its information available independently of its communication protocol. The Unified Namespace is introduced in {doc}`../factories_as_code/unified_namespace`. The asset model is described in more detail later in this guide.
 
 ## Connectors and adapters
 
@@ -44,7 +44,7 @@ Both the coordinators and gateways of these connectors are deployed as OpenFacto
 
 Several gateways may be deployed for a given protocol, allowing device integration to scale according to the needs of the factory. The Manager configures the connector services and defines the devices to be integrated. The coordinator manages their assignment to the gateways.
 
-Detailed connector configuration, device definitions and integration procedures are covered in Chapter 5, Connecting industrial equipment.
+An initial device integration procedure is presented in {doc}`../factories_as_code/integrating_devices`. Detailed equipment integration procedures and connector configuration are addressed later in this guide.
 
 ## Applications
 
@@ -62,7 +62,7 @@ The [OpenFactory Apps](https://github.com/openfactoryio/openfactory-apps) reposi
 {fas}`code` Deploying an existing application does not require application programming. The Application Developer provides the software capability, while the Manager defines how it is deployed and used in the factory.
 ```
 
-Application configuration and deployment are covered in Chapter 6, OpenFactory applications. The existing {doc}`/guide/applications/definition` describes the application configuration format.
+An initial application deployment procedure is presented in {doc}`../factories_as_code/deploying_applications`. The application configuration format is described in {doc}`/guide/applications/definition`.
 
 ## Combining equipment and applications
 

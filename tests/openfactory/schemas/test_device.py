@@ -28,32 +28,34 @@ class TestDevice(unittest.TestCase):
         )
         self.assertEqual(device.uuid, "device-123")
         self.assertIsNone(device.uns)
-        self.assertIsNone(device.ksql_tables)
         self.assertIsNotNone(device.connector.agent.deploy)
         self.assertEqual(device.connector.agent.deploy.replicas, 1)
 
     def test_device_valid_full(self):
-        """ Full Device with connector, ksql_tables, and UNS metadata. """
+        """ Full Device with connector and UNS metadata. """
         device = Device(
             uuid="device-123",
             connector=self.valid_connector,
-            ksql_tables=["device", "agent"],
             uns={"some": "metadata"}
         )
-        self.assertEqual(device.ksql_tables, ["device", "agent"])
         self.assertEqual(device.uns, {"some": "metadata"})
         self.assertIsNotNone(device.connector.agent.deploy)
         self.assertEqual(device.connector.agent.deploy.replicas, 1)
 
-    def test_ksql_tables_invalid_raises(self):
-        """ Invalid ksql_tables entries should raise ValidationError. """
-        with self.assertRaises(ValidationError) as cm:
-            Device(
-                uuid="device-789",
-                connector=self.valid_connector,
-                ksql_tables=["invalid_table"]
-            )
-        self.assertIn("Invalid entries in ksql_tables", str(cm.exception))
+    def test_obsolete_ksql_tables_forbidden(self):
+        """ The obsolete field is rejected even with previously valid values. """
+        for value in (["device", "agent"], [], None):
+            with self.subTest(value=value):
+                with self.assertRaises(ValidationError) as cm:
+                    Device(
+                        uuid="device-789",
+                        connector=self.valid_connector,
+                        ksql_tables=value
+                    )
+                errors = cm.exception.errors()
+                self.assertEqual(len(errors), 1)
+                self.assertEqual(errors[0]["loc"], ("ksql_tables",))
+                self.assertEqual(errors[0]["type"], "extra_forbidden")
 
     def test_extra_fields_forbidden(self):
         """ Providing extra undefined fields should raise ValidationError. """

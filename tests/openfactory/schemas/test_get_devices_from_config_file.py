@@ -41,7 +41,6 @@ class TestGetDevicesFromConfigFile(unittest.TestCase):
                             "adapter": {"image": "ofa/adapter", "port": 9090}
                         }
                     },
-                    "ksql_tables": [],
                     "uns": {"workcenter": "WC2", "asset": "cnc"}
                 }
             }
@@ -87,6 +86,20 @@ class TestGetDevicesFromConfigFile(unittest.TestCase):
                 self.assertIsInstance(devices_dict, dict)
                 self.assertIn("device1", devices_dict)
                 mock_notify.fail.assert_not_called()
+
+    def test_obsolete_ksql_tables_returns_none_and_notifies(self):
+        """ Device definitions containing the obsolete field are rejected. """
+        self.valid_devices_data["devices"]["device1"]["ksql_tables"] = ["device"]
+        with NamedTemporaryFile(mode='w') as temp_file:
+            yaml.dump(self.valid_devices_data, temp_file)
+            temp_file.flush()
+            with patch("openfactory.schemas.devices.user_notify") as mock_notify:
+                devices_dict = get_devices_from_config_file(temp_file.name, self.uns_schema)
+                self.assertIsNone(devices_dict)
+                mock_notify.fail.assert_called_once()
+                message = mock_notify.fail.call_args[0][0]
+                self.assertIn("devices.device1.ksql_tables", message)
+                self.assertIn("extra_forbidden", message)
 
     def test_invalid_yaml_returns_none_and_notifies(self):
         """ Test that invalid YAML triggers validation failure, calls user_notify.fail, and returns None. """

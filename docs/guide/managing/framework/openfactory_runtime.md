@@ -16,6 +16,8 @@ These components are deployed and configured by the Manager on the infrastructur
 
 The Kafka topics and ksqlDB processing topology form the streaming foundation of OpenFactory. The Asset Forwarder and Asset Router provide the OpenFactory-specific components of the asset fan-out layer. The Metrics Registry supports monitoring in standalone Docker deployments.
 
+The streaming foundation and the asset fan-out layer constitute the core OpenFactory runtime established in this guide. Monitoring is an additional capability and is not required for the operation of the core runtime.
+
 ## The streaming foundation
 
 ### Kafka topics

@@ -12,9 +12,9 @@ These components are deployed and configured by the Manager on the infrastructur
 | ksqlDB processing topology | Derive current asset state and other queryable information from the event streams. |
 | Asset Forwarder | Forward asset events from Kafka to the NATS messaging infrastructure. |
 | Asset Router | Determine which NATS cluster serves a particular asset. |
-| Metrics Registry | Enable automatic discovery of metrics endpoints exposed by OpenFactory components. |
+| Metrics Registry | Enable HTTP discovery of registered metrics endpoints in standalone Docker deployments. |
 
-The Kafka topics and ksqlDB processing topology form the streaming foundation of OpenFactory. The Asset Forwarder and Asset Router provide the OpenFactory-specific components of the asset fan-out layer. The Metrics Registry supports the monitoring of the deployed system.
+The Kafka topics and ksqlDB processing topology form the streaming foundation of OpenFactory. The Asset Forwarder and Asset Router provide the OpenFactory-specific components of the asset fan-out layer. The Metrics Registry supports monitoring in standalone Docker deployments.
 
 ## The streaming foundation
 
@@ -98,24 +98,39 @@ The solid arrows represent the delivery of asset events. The dashed arrows repre
 
 The Manager deploys and configures the Asset Forwarders and Asset Router using the NATS infrastructure provided by the Administrator. The role of NATS itself is introduced in the following section.
 
-## The Metrics Registry
+## Metrics discovery
 
-An operational factory also needs to be monitored. OpenFactory components may expose metrics describing their operation, such as the rate of processed events or the number of connected devices.
+OpenFactory components may expose metrics describing their operation, such as the rate of processed events or the number of connected devices.
 
-The OpenFactory Metrics Registry provides a bridge between the deployment of OpenFactory applications and Prometheus, the external metrics collection service.
+OpenFactory supports automatic discovery of the metrics endpoints exposed by its applications. The discovery mechanism used by Prometheus, the external metrics collection service, depends on the deployment environment.
 
-When an application declares a metrics endpoint in its deployment definition, OpenFactory registers the endpoint with the Metrics Registry. Prometheus periodically retrieves the list of registered endpoints from the registry and collects metrics directly from the corresponding applications. When an application is removed, its endpoint is deregistered.
+In standalone Docker deployments, metrics endpoint registrations are maintained through Kafka and ksqlDB. The OpenFactory Metrics Registry makes these endpoints available to Prometheus through HTTP service discovery. When an application is removed, its metrics endpoints are deregistered.
+
+In Docker Swarm deployments, OpenFactory configures service labels based on the metrics declared in the application definition. Prometheus uses Swarm task discovery to discover the metrics endpoints of individual running application replicas. The Metrics Registry is not required for this discovery mechanism.
 
 ```{mermaid}
 flowchart LR
-    Deployment[OpenFactory deployment tools] -->|Register or deregister endpoints| Registry[Metrics Registry]
+    subgraph Docker["Standalone Docker"]
+        direction TB
+        Registry[Metrics Registry]
+        Containers[Application containers]
+    end
+
+    subgraph Swarm["Docker Swarm"]
+        direction TB
+        Discovery[Swarm task discovery]
+        Tasks[Application tasks]
+    end
+
     Prometheus[Prometheus] -->|Discover targets| Registry
-    Prometheus -->|Collect metrics| Apps[Applications exposing metrics]
+    Prometheus -->|Discover targets| Discovery
+    Prometheus -->|Collect metrics| Containers
+    Prometheus -->|Collect metrics| Tasks
 ```
 
-The registry maintains the endpoint information through Kafka and ksqlDB. It does not itself collect or store the time series of application metrics.
+In both environments, Prometheus collects metrics directly from the individual application instances. The Metrics Registry does not itself collect or store the time series of application metrics.
 
-The Manager deploys the Metrics Registry and coordinates its integration with the Prometheus infrastructure provided by the Administrator. More detailed information is available in {doc}`/api/monitoring/index`.
+The Manager configures monitoring according to the deployment environment, in coordination with the Administrator who provides the Prometheus infrastructure. For further information on the registry-based discovery mechanism, see {doc}`/api/monitoring/index`.
 
 ## Runtime components in the SDK environment
 

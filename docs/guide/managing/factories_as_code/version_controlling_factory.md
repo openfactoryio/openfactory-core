@@ -23,6 +23,12 @@ Keep passwords, private keys, access tokens and other sensitive information outs
 
 ## Recording changes to the factory
 
+Before preparing the change, ensure that the configuration and deployment definitions established in the preceding sections have been recorded in the factory repository and that the working copy corresponds to the agreed factory description.
+
+```bash
+git status
+```
+
 Consider the addition of a second machine to the first machining line. Following the repository organization established in {doc}`factory_repository`, describe the machine in `my-factory/machining/line-1/dev_machine-02.yml`.
 
 Prepare this change in a working copy of the factory repository, following the review and approval workflow described in {doc}`management_organization`.

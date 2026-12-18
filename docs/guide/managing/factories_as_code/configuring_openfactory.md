@@ -31,12 +31,15 @@ As described in {doc}`management_organization`, the factory definitions are main
 
 If the factory repository already exists, obtain a working copy of this repository on the host prepared in {doc}`working_environment`, or enter the existing working copy.
 
-When establishing a new factory project, create its initial project directory. For example:
+When establishing a new factory project, create its initial project directory and initialize a local Git repository. For example:
 
 ```bash
 mkdir -p my-factory-project
 cd my-factory-project
+git init -b main
 ```
+
+Create a `.gitignore` file if it does not already exist, and list local files that do not belong in the common factory description.
 
 Create a file named `.ofaenv` in the project directory if it does not already exist. The following examples illustrate the initial configuration of a factory.
 

@@ -171,6 +171,21 @@ mkdir -p platform/infra
 
 The `.ofaenv` and `my-factory/uns.yml` files have already been introduced in the preceding sections. Create a `README.md` file to document the factory project. The production area and line directories, along with their deployment definitions, can be added progressively as the factory is described. The optional platform directories are created only if needed. Git does not track empty directories.
 
+If you initialized a new local repository in {doc}`configuring_openfactory`, record the initial factory description. First stage and inspect the files:
+
+```bash
+git add README.md .gitignore .ofaenv my-factory/uns.yml
+git diff --cached
+```
+
+Review the staged files carefully and ensure they contain no credentials or other sensitive values. Then create the initial commit, using your configured Git identity:
+
+```bash
+git commit -m "Initialize factory project"
+```
+
+As additional deployment definitions are introduced in the following sections, maintain them in the factory repository according to the management workflow described in {doc}`management_organization`.
+
 ## Adapting the structure to the factory
 
 The repository organization can evolve according to the size, logical organization and management needs of the factory. Factory-wide applications do not need to be assigned to a particular production line merely to follow the UNS hierarchy.
